@@ -24,6 +24,8 @@ const mocks = {
     useRuleFamilies: (category) => ({ data: sample(`rules-families-${category.toLowerCase()}`) }),
   },
   "@/hooks/useOverview": { useOverview: () => ({ data: sample("overview") }) },
+  "@/hooks/useInsights": { useInsights: () => ({ data: sample("insights") }), useInsightVisuals: () => ({ data: sample("insight-visuals") }) },
+  "@/hooks/useEda": { useEdaDefaultBy: () => ({ data: sample("eda-default-by-PAY_1") }) },
   "@/hooks/useMiningReport": { useMiningReport: () => ({ data: sample("mining-report") }) },
   "@/hooks/useClusters": { useClusters: () => ({ data: sample("clusters") }), useClusterCustomers: () => ({}) },
   "@/hooks/useSequences": { useSequences: () => ({ data: sample("sequences") }) },
@@ -56,16 +58,32 @@ test("sample-backed static layouts fit 400/1440px; native evidence disclosures w
   try {
     const page = await browser.newPage();
     await page.route("**/*", (request) => request.abort());
-    for (const name of ["rules", "clusters", "sequences"]) {
-      route = `/${name}`;
-      const Component = load(resolve(root, `app/${name}/page.tsx`)).default;
+    for (const name of ["overview", "insights", "rules", "clusters", "sequences"]) {
+      route = name === "overview" ? "/" : `/${name}`;
+      const Component = load(resolve(root, name === "overview" ? "app/page.tsx" : `app/${name}/page.tsx`)).default;
       const markup = renderToStaticMarkup(React.createElement(Component));
       for (const width of [400, 1440]) {
         await page.setViewportSize({ width, height: 1000 });
         await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body><div class="min-w-0 md:pl-64">${markup}</div></body></html>`);
         const dimensions = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
         assert.ok(dimensions.content <= width, `${name} at ${width}: document width ${dimensions.content}`);
-        assert.equal(await page.locator("h1").count(), 1, `${name} has only the topbar H1`);
+        assert.equal(await page.locator("h1").count(), 1, `${name} has one page H1`);
+        for (const theme of ["light", "dark"]) {
+          await page.locator("html").evaluate((element, dark) => element.classList.toggle("dark", dark), theme === "dark");
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} ${theme} fits ${width}px`);
+          if (name === "overview") assert.equal(await page.locator(".kpi-hero .kpi-value").evaluate((element) => getComputedStyle(element).color), "rgb(255, 255, 255)", `hero value is white in ${theme}`);
+        }
+        if (name === "overview") {
+          assert.equal(await page.getByRole("link", { name: "Mining report", exact: true }).count(), 1);
+          assert.equal(await page.getByRole("link", { name: "Run prediction", exact: true }).count(), 1);
+          assert.equal(await page.locator(".kpi-hero").count(), 1);
+          assert.ok((await page.locator(".kpi-hero").innerText()).includes("69.5%"));
+          assert.ok((await page.locator(".kpi-hero").innerText()).includes("3.1x base"));
+        }
+        if (name === "insights") {
+          assert.equal(await page.locator(".insight-card").count(), sample("insights").length);
+          assert.equal(await page.getByRole("button", { name: "Expand all" }).count(), 1);
+        }
         if (name === "rules") {
           const metrics = page.locator("summary").filter({ hasText: /^Metrics$/ });
           await metrics.click();
@@ -85,7 +103,9 @@ test("sample-backed static layouts fit 400/1440px; native evidence disclosures w
         }
         if (name === "sequences") {
           const story = sample("sequences").stories.defaultStories[0];
-          assert.ok((await page.locator("body").innerText()).includes(`${story.familyStory}: ${(story.supportDefault * 100).toFixed(1)}% of defaulters`));
+          const hero = page.locator(".kpi-hero");
+          assert.ok((await hero.innerText()).includes(story.familyStory));
+          assert.equal(await hero.locator(".kpi-value").innerText(), `${(story.supportDefault * 100).toFixed(1)}% of defaulters`);
           assert.ok((await page.locator("body").innerText()).includes(`Exact pattern: ${story.displayText}`));
           await page.getByText("All patterns", { exact: true }).click();
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

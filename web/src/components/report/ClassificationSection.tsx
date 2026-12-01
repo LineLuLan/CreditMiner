@@ -2,19 +2,20 @@
 
 import { useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { SoftChip } from "@/components/ui/soft-chip";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { cn, formatInt, formatPct } from "@/lib/utils";
 import type { EvaluationVariant, MiningReport } from "@/types/api.types";
 import { ModelComparisonChart } from "./ModelComparisonChart";
-import { ReportDetails, ReportTable, Takeaway } from "./ReportPrimitives";
+import { ReportTable, Takeaway } from "./ReportPrimitives";
 import { findBestVariant } from "./ExecutiveSummary";
-import { modelLabel, variantLabel } from "./model-labels";
+import { modelColor } from "@/lib/chart-theme";
+import { modelLabel } from "./model-labels";
 
 type MetricKey =
   | "model"
-  | "variant"
+  | "predictMicrosPerRecord"
   | "cvAccuracy"
   | "cvPrecision"
   | "cvRecall"
@@ -31,6 +32,7 @@ type MetricKey =
 export interface ComparisonRow {
   model: string;
   variant: string;
+  predictMicrosPerRecord?: number | null;
   cvAccuracy?: number | null;
   cvPrecision?: number | null;
   cvRecall?: number | null;
@@ -47,7 +49,6 @@ export interface ComparisonRow {
 
 const COLUMNS: Array<{ key: MetricKey; label: string }> = [
   { key: "model", label: "Model" },
-  { key: "variant", label: "Variant" },
   { key: "cvF1", label: "CV F1" },
   { key: "cvRocAuc", label: "CV ROC" },
   { key: "cvPrAuc", label: "CV PR" },
@@ -60,13 +61,14 @@ const COLUMNS: Array<{ key: MetricKey; label: string }> = [
   { key: "testAccuracy", label: "Test Acc." },
   { key: "testPrecision", label: "Test Prec." },
   { key: "testRecall", label: "Test Recall" },
+  { key: "predictMicrosPerRecord", label: "Predict (us/row)" },
 ];
 
 export function ClassificationSection({ report }: { report: MiningReport }) {
   const split = report.classification.evaluation?.split ?? report.methodology?.split;
   const variants = report.classification.evaluation?.variants ?? [];
   const best = findBestVariant(report);
-  const rows = buildRows(report, variants);
+  const rows = comparisonRows(report);
   // Prefer the selected cost variant, then CV F1 and ROC AUC; missing costs stay neutral.
   const costVariants = variants.filter((variant) => variant.variant === "cost").sort((a, b) => {
     if (a === best) return -1;
@@ -89,27 +91,17 @@ export function ClassificationSection({ report }: { report: MiningReport }) {
       </div>
       <p className="text-sm leading-6 text-muted-foreground">SMOTE adds minority-class training examples [7]. {costSentence}</p>
       <Takeaway>
+        <span aria-hidden="true" className="mr-1.5 inline-block size-2.5 rounded-full" style={{ backgroundColor: modelColor(best?.algo ?? report.classification.bestModel) }} />
         {modelLabel(best?.algo ?? report.classification.bestModel, best?.variant ?? report.classification.bestVariant)} is the selected model. Section 6 explains the evaluation rule.
       </Takeaway>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Metric label="Train rows" value={numberOrNA(split?.trainRows)} />
         <Metric label="Test rows" value={numberOrNA(split?.testRows)} />
         <Metric label="CV folds" value={numberOrNA(split?.cvFolds)} />
         <Metric label="Split seed" value={numberOrNA(split?.seed)} />
       </div>
       <ModelComparisonChart rows={rows} best={best} />
-      <ReportDetails label="Model table">
-        <p className="mb-4">
-          SMOTE changes only training rows from {numberOrNA(split?.trainRows)} to{" "}
-          {numberOrNA(split?.smoteTrainRows)}. Cost-sensitive models increase the penalty for missed
-          defaults.
-        </p>
-        <p className="mb-4">
-          The positive class is {split?.positiveClass ?? "Yes"}. The held-out test data stays
-          unchanged.
-        </p>
-        <ModelComparisonTable rows={rows} best={best} sortable />
-      </ReportDetails>
+      <a href="#appendix-a" className="inline-block text-sm font-medium text-primary underline underline-offset-2">See Appendix A</a>
     </div>
   );
 }
@@ -149,27 +141,30 @@ export function ModelComparisonTable({
     if (key === sortKey) setDirection((current) => (current === "asc" ? "desc" : "asc"));
     else {
       setSortKey(key);
-      setDirection(key === "model" || key === "variant" ? "asc" : "desc");
+      setDirection(key === "model" ? "asc" : "desc");
     }
   }
 
   const renderTable = (columns: typeof COLUMNS) => (
-    <table className={cn("w-full text-[11px]", splitMetrics ? "table-fixed" : "min-w-[1180px]")}>
+    <table className={cn("w-full text-[11px]", splitMetrics ? "table-fixed" : "min-w-[680px]")}>
       <thead>
         <tr className="border-b bg-muted/30">
           {columns.map((column) => (
-            <th key={column.key} className={cn("p-2 text-left font-medium", splitMetrics ? column.key === "model" && "w-[28%]" : "whitespace-nowrap")}>
+            <th key={column.key} aria-sort={sortable && sortKey === column.key ? (direction === "asc" ? "ascending" : "descending") : undefined} className={cn("table-head p-2 text-left font-medium", splitMetrics ? column.key === "model" && "w-[28%]" : "align-bottom")}>
               {sortable ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 px-1 text-[11px]"
-                  onClick={() => chooseSort(column.key)}
-                >
-                  {column.label}
-                  <ArrowUpDown className="ml-1 h-3 w-3" />
-                </Button>
+                <>
+                  <span className="hidden print:inline">{column.label}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="table-head h-auto whitespace-nowrap px-0 text-left text-[11px] leading-tight"
+                    onClick={() => chooseSort(column.key)}
+                  >
+                    {column.label}
+                    <ArrowUpDown className="h-3 w-3 shrink-0" />
+                  </Button>
+                </>
               ) : (
                 column.label
               )}
@@ -183,27 +178,28 @@ export function ModelComparisonTable({
           return (
             <tr
               key={`${row.model}-${row.variant}`}
-              className={cn("border-b last:border-0", isBest && "bg-success/10")}
+              className={cn("border-b last:border-0", isBest && "bg-primary/10 font-bold")}
             >
               {columns.map((column) => {
-                const value = column.key === "model" ? modelLabel(row.model, splitMetrics ? row.variant : undefined)
-                  : column.key === "variant" ? variantLabel(row.variant) : row[column.key];
+                const value = column.key === "model" ? modelLabel(row.model, row.variant === "COST_SENSITIVE" ? "cost" : row.variant) : row[column.key];
                 return (
                   <td
                     key={column.key}
                     className={cn(
                       "p-2",
-                      column.key === "model" && "font-semibold",
+                      column.key === "model" && !isBest && "font-semibold",
                       typeof value === "number" && "text-right tabular-nums",
                     )}
                   >
                     <span className="break-words" title={String(value ?? "n/a")}>
-                      {typeof value === "number" ? formatPct(value) : (value ?? "n/a")}
+                      {column.key === "model" ? <span aria-hidden="true" className="mr-1.5 inline-block size-2 rounded-full" style={{ backgroundColor: modelColor(row.model) }} /> : null}
+                      {typeof value === "number" && column.key !== "predictMicrosPerRecord" ? formatPct(value) : (value ?? "n/a")}
                     </span>
-                    {isBest && column.key === (splitMetrics ? "model" : "variant") ? (
-                      <Badge variant="success-soft" className="ml-2">
+                    {isBest && column.key === "model" ? (
+                      <SoftChip tone="primary" className="ml-2">
+                        <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: modelColor(row.model) }} />
                         best
-                      </Badge>
+                      </SoftChip>
                     ) : null}
                   </td>
                 );
@@ -225,46 +221,43 @@ export function ModelComparisonTable({
       {table}
     </ReportTable>
   ) : (
-    <div className="overflow-x-auto rounded-lg border">{table}</div>
+    <div className="overflow-x-auto">{table}</div>
   );
 }
 
 export function comparisonRows(report: MiningReport): ComparisonRow[] {
-  return buildRows(report, report.classification.evaluation?.variants ?? []);
-}
-
-function buildRows(report: MiningReport, variants: EvaluationVariant[]): ComparisonRow[] {
-  return report.classification.modelMetrics.map((metric) => {
-    const variant = variants.find(
-      (item) => item.algo === metric.model && item.variant === metric.variant,
-    );
-    return {
-      model: metric.model,
-      variant: metric.variant,
-      cvAccuracy: metric.cvAccuracy ?? variant?.cv?.accuracy,
-      cvPrecision: variant?.cv?.precisionDefault,
-      cvRecall: variant?.cv?.recallDefault,
-      cvF1: metric.cvF1 ?? variant?.cv?.f1Default,
-      cvRocAuc: metric.cvRocAuc ?? variant?.cv?.rocAuc,
-      cvPrAuc: metric.cvPrAuc ?? variant?.cv?.prAuc,
-      testAccuracy: metric.testAccuracy ?? variant?.test?.accuracy,
-      testPrecision: metric.testPrecision ?? variant?.test?.precisionDefault,
-      testRecall: metric.testRecall ?? variant?.test?.recallDefault,
-      testF1: metric.testF1 ?? variant?.test?.f1Default,
-      testRocAuc: metric.testRocAuc ?? variant?.test?.rocAuc,
-      testPrAuc: metric.testPrAuc ?? variant?.test?.prAuc,
-    };
-  });
+  const variants = report.classification.evaluation?.variants;
+  if (variants) {
+    return variants.map((row) => ({
+      model: row.algo ?? "",
+      variant: row.variant ?? "",
+      predictMicrosPerRecord: row.predictMicrosPerRecord,
+      cvAccuracy: row.cv?.accuracy,
+      cvPrecision: row.cv?.precisionDefault,
+      cvRecall: row.cv?.recallDefault,
+      cvF1: row.cv?.f1Default,
+      cvRocAuc: row.cv?.rocAuc,
+      cvPrAuc: row.cv?.prAuc,
+      testAccuracy: row.test?.accuracy,
+      testPrecision: row.test?.precisionDefault,
+      testRecall: row.test?.recallDefault,
+      testF1: row.test?.f1Default,
+      testRocAuc: row.test?.rocAuc,
+      testPrAuc: row.test?.prAuc,
+    }));
+  }
+  // Older reports only carry the modelMetrics summary.
+  return report.classification.modelMetrics;
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <Card className="break-inside-avoid">
+    <div className="break-inside-avoid rounded-control bg-muted/40">
       <CardContent className="p-4">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
       </CardContent>
-    </Card>
+    </div>
   );
 }
 

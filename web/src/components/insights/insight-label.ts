@@ -12,6 +12,7 @@ export function insightCategoryLabel(label: string): string {
       const numeric = Number(amount.replaceAll(",", ""));
       return numeric >= 10000 ? `${numeric / 1000}k` : amount;
     });
+    value = value.replaceAll("NT$", "");
   }
   value = value.replace(/^<=\s*/, "up to ").replace(/^>\s*/, "over ");
   if (ratio) return `Pays ${value}`;

@@ -5,7 +5,7 @@ import { modelLabel } from "./model-labels";
 import { useSequences } from "@/hooks/useSequences";
 import { SequenceSupportChart } from "@/components/charts/SequenceSupportChart";
 import { ItemLegend } from "@/components/sequences/ItemLegend";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { formatInt, formatPct } from "@/lib/utils";
 import { formatCvF1Change } from "@/lib/format";
 import { humanisePattern, selectSequenceStories, SEQUENCE_ITEMS } from "@/lib/sequence-format";
@@ -73,7 +73,7 @@ export function SequenceEvidence({
       {defaults[0] ? <p className="break-words text-sm leading-6">
         Leading default story: {defaults[0].familyStory || humanisePattern(defaults[0]).text}. Support is {formatPct(defaults[0].supportDefault)} among defaulters and {formatPct(defaults[0].supportNonDefault)} among non-defaulters; prevalence ratio {(defaults[0].groupPrevalenceRatio ?? defaults[0].ratio).toFixed(2)}x.
       </p> : null}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Metric label="Default sequences" value={formatInt(artifact.groups.default.sequences)} />
         <Metric
           label="Default patterns"
@@ -104,17 +104,17 @@ export function SequenceEvidence({
       ) : null}
       <details
         open={!compact}
-        className={`report-detail-print min-w-0 max-w-full ${compact ? "rounded-lg border bg-card" : "contents"}`}
+        className={`report-detail-print min-w-0 max-w-full ${compact ? "rounded-control bg-muted/40" : "contents"}`}
       >
       <summary className={compact ? "cursor-pointer px-4 py-3 text-sm font-semibold text-primary" : "hidden"}>Sequence tables and chart</summary>
-      <div className={compact ? "report-details-body space-y-5 border-t p-4" : "space-y-5"}>
+      <div className={compact ? "report-details-body space-y-5 p-4" : "space-y-5"}>
       <ReportTable id={ids.mapping} caption="Sequence item mapping used by GSP.">
         <table className="w-full min-w-[720px] text-xs">
           <thead>
             <tr className="border-b bg-muted/30">
-              <th className="p-3 text-left">Item type</th>
-              <th className="p-3 text-left">Item</th>
-              <th className="p-3 text-left">Definition</th>
+              <th className="table-head p-3 text-left">Item type</th>
+              <th className="table-head p-3 text-left">Item</th>
+              <th className="table-head p-3 text-left">Definition</th>
             </tr>
           </thead>
           <tbody>
@@ -133,11 +133,11 @@ export function SequenceEvidence({
         id={ids.supportFigure}
         caption={`Support in each group for the top ${defaults.length} default-associated patterns.`}
       >
-        <Card>
+        <div className="rounded-control bg-transparent">
           <CardContent className="p-3">
             <SequenceSupportChart patterns={defaults} />
           </CardContent>
-        </Card>
+        </div>
       </ReportFigure>
       <ReportTable
         id={ids.nonDefault}
@@ -168,14 +168,14 @@ export function SequenceFeatureExperimentTable({
       <table className="w-full min-w-[880px] text-xs">
         <thead>
           <tr className="border-b bg-muted/30">
-            <th className="p-3 text-left">Algorithm</th>
-            <th className="p-3 text-left">Features</th>
-            <th className="p-3 text-right">CV F1</th>
-            <th className="p-3 text-right">CV ROC-AUC</th>
-            <th className="p-3 text-right">Test F1</th>
-            <th className="p-3 text-right">Test ROC-AUC</th>
-            <th className="p-3 text-right">Build</th>
-            <th className="p-3 text-right">CV time</th>
+            <th className="table-head p-3 text-left">Algorithm</th>
+            <th className="table-head p-3 text-left">Features</th>
+            <th className="table-head p-3 text-right">CV F1</th>
+            <th className="table-head p-3 text-right">CV ROC-AUC</th>
+            <th className="table-head p-3 text-right">Test F1</th>
+            <th className="table-head p-3 text-right">Test ROC-AUC</th>
+            <th className="table-head p-3 text-right">Build</th>
+            <th className="table-head p-3 text-right">CV time</th>
           </tr>
         </thead>
         <tbody>
@@ -199,7 +199,7 @@ export function SequenceFeatureExperimentTable({
 
 export function SequenceRuntime({ artifact }: { artifact: SequenceArtifactView }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-3">
       <Metric label="Build sequences" value={formatMs(artifact.runtime.buildSequencesMs)} />
       <Metric label="GSP, default" value={formatMs(artifact.runtime.gspDefaultMs)} />
       <Metric label="GSP, non-default" value={formatMs(artifact.runtime.gspNonDefaultMs)} />
@@ -212,12 +212,12 @@ function PatternTable({ patterns }: { patterns: SequencePattern[] }) {
     <table className="w-full min-w-[760px] text-xs">
       <thead>
         <tr className="border-b bg-muted/30">
-          <th className="p-3 text-left">Pattern</th>
-          <th className="p-3 text-right">Length</th>
-          <th className="p-3 text-right">Default support</th>
-          <th className="p-3 text-right">Non-default support</th>
-          <th className="p-3 text-right">Difference</th>
-          <th className="p-3 text-right">Ratio</th>
+          <th className="table-head p-3 text-left">Pattern</th>
+          <th className="table-head p-3 text-right">Length</th>
+          <th className="table-head p-3 text-right">Default support</th>
+          <th className="table-head p-3 text-right">Non-default support</th>
+          <th className="table-head p-3 text-right">Difference</th>
+          <th className="table-head p-3 text-right">Ratio</th>
         </tr>
       </thead>
       <tbody>
@@ -261,12 +261,12 @@ function sequenceRemark(artifact: SequenceArtifactView): string {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <Card className="break-inside-avoid">
+    <div className="break-inside-avoid rounded-control bg-muted/40">
       <CardContent className="p-4">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
       </CardContent>
-    </Card>
+    </div>
   );
 }
 

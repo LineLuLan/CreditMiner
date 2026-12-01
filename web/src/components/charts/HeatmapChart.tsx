@@ -13,8 +13,8 @@ interface Props {
  */
 export function HeatmapChart({ columns, matrix }: Props) {
   return (
-    <div className="max-w-full overflow-x-auto rounded-md border bg-background/30 lg:overflow-x-hidden">
-      <table className="w-full min-w-[700px] table-fixed border-separate border-spacing-1 p-2 text-xs">
+    <div className="max-w-full overflow-x-auto lg:overflow-x-hidden">
+      <table className="w-full min-w-[700px] table-fixed border-separate border-spacing-px p-2 text-xs">
         <colgroup>
           <col className="w-28" />
           {columns.map((column) => (
@@ -53,12 +53,12 @@ export function HeatmapChart({ columns, matrix }: Props) {
               {row.map((value, j) => (
                 <td key={`${columns[i]}-${columns[j]}`} className="p-0">
                   <div
-                    className="h-7 w-full rounded-sm"
+                    className="flex h-7 w-full items-center justify-center rounded-sm"
                     style={{ backgroundColor: corrColor(value) }}
                     title={`${columns[i]} x ${columns[j]}: r = ${formatDecimal(value, 2)}`}
                     aria-label={`${columns[i]} x ${columns[j]}: r = ${formatDecimal(value, 2)}`}
                   >
-                    <span className="block h-full w-full text-center text-[9px] leading-7 text-foreground/80">
+                    <span className="rounded-sm bg-card px-0.5 text-center text-[9px] leading-4 text-foreground">
                       {formatDecimal(value, 1)}
                     </span>
                   </div>
@@ -74,9 +74,11 @@ export function HeatmapChart({ columns, matrix }: Props) {
 
 function corrColor(value: number): string {
   const clamped = Math.max(-1, Math.min(1, value));
-  // Alpha encodes magnitude while CSS variables preserve light and dark themes.
-  if (clamped >= 0) {
-    return `hsl(var(--chart-1) / ${clamped.toFixed(2)})`;
-  }
-  return `hsl(var(--destructive) / ${Math.abs(clamped).toFixed(2)})`;
+  // Intent: nonzero marks keep a contrast-safe floor; zero is decorative primary-100.
+  // Status: complete; next: none; blockers: none; confidence: high.
+  if (clamped === 0) return "hsl(var(--primary-100))";
+  const strength = Math.round(Math.abs(clamped) * 100);
+  return clamped >= 0
+    ? `color-mix(in srgb, hsl(var(--primary-200)), hsl(var(--primary)) ${strength}%)`
+    : `color-mix(in srgb, hsl(var(--danger-300)), hsl(var(--danger)) ${strength}%)`;
 }

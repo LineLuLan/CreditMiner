@@ -6,6 +6,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -15,6 +16,8 @@ import {
 import { HeatmapChart } from "@/components/charts/HeatmapChart";
 import {
   CHART_AXIS_TICK,
+  CHART_GRID_PROPS,
+  HORIZONTAL_BAR_RADIUS,
   CHART_TOOLTIP_PROPS,
 } from "@/components/charts/chart-theme";
 import { Header } from "@/components/layout/Header";
@@ -28,10 +31,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageHeader } from "@/components/ui/page-header";
+import { SegmentedTabs, SegmentedTabsContent, SegmentedTabsList, SegmentedTabsTrigger } from "@/components/ui/tabs";
 import { useEdaCorrelation, useEdaDefaultBy } from "@/hooks/useEda";
 import { CATEGORY_LABELS, DEFAULT_BY_DIMS, EDA_FIELD_LABELS } from "@/lib/constants";
-import { CHART_SEMANTIC } from "@/lib/chart-theme";
+import { CHART_SEMANTIC, portfolioBaselineLabel, valueLabelContent } from "@/lib/chart-theme";
 import { formatDecimal, formatInt, formatMultiplier, formatPct } from "@/lib/format";
 import { friendlyRuleValue } from "@/lib/rules-format";
 import { DistributionPanel } from "./EdaSections";
@@ -45,30 +49,32 @@ import { DistributionPanel } from "./EdaSections";
 export default function EdaPage() {
   return (
     <div className="flex flex-col">
-      <Header title="Exploratory Data Analysis" />
-      <div className="min-w-0 flex-1 space-y-4 p-4 xl:p-5">
-        <Tabs defaultValue="distribution">
-          <TabsList className="grid h-auto w-full grid-cols-3 sm:h-10 sm:w-auto">
-            <TabsTrigger value="distribution" className="px-2 text-xs sm:px-3 sm:text-sm">
+      <Header />
+      <div className="min-w-0 flex-1 space-y-5 p-4 pt-3 sm:p-5 sm:pt-4">
+        <SegmentedTabs defaultValue="distribution" className="space-y-5">
+          <PageHeader title="Explore the data" controls={
+          <SegmentedTabsList aria-label="Analysis view" className="grid h-auto w-full grid-cols-3 sm:w-auto">
+            <SegmentedTabsTrigger value="distribution" className="px-2 text-xs sm:px-3 sm:text-sm">
               Distribution
-            </TabsTrigger>
-            <TabsTrigger value="correlation" className="px-2 text-xs sm:px-3 sm:text-sm">
+            </SegmentedTabsTrigger>
+            <SegmentedTabsTrigger value="correlation" className="px-2 text-xs sm:px-3 sm:text-sm">
               Correlation
-            </TabsTrigger>
-            <TabsTrigger value="default-by" className="px-2 text-xs sm:px-3 sm:text-sm">
+            </SegmentedTabsTrigger>
+            <SegmentedTabsTrigger value="default-by" className="px-2 text-xs sm:px-3 sm:text-sm">
               Default by
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="distribution">
+            </SegmentedTabsTrigger>
+          </SegmentedTabsList>
+          } />
+          <SegmentedTabsContent value="distribution">
             <DistributionPanel />
-          </TabsContent>
-          <TabsContent value="correlation">
+          </SegmentedTabsContent>
+          <SegmentedTabsContent value="correlation">
             <CorrelationPanel />
-          </TabsContent>
-          <TabsContent value="default-by">
+          </SegmentedTabsContent>
+          <SegmentedTabsContent value="default-by">
             <DefaultByPanel />
-          </TabsContent>
-        </Tabs>
+          </SegmentedTabsContent>
+        </SegmentedTabs>
       </div>
     </div>
   );
@@ -83,7 +89,7 @@ function CorrelationPanel() {
 
   return (
     <Card>
-      <CardHeader className="pb-3">
+      <CardHeader>
         <CardTitle className="text-base">Pearson correlation heatmap (numeric features)</CardTitle>
       </CardHeader>
       <CardContent className="min-w-0">
@@ -98,7 +104,7 @@ function CorrelationPanel() {
             <div className="min-w-0">
               <HeatmapChart columns={data.columns} matrix={data.matrix} />
             </div>
-            <aside className="rounded-md border bg-muted/10 p-3">
+            <aside className="rounded-control bg-muted/40 p-3">
               <h3 className="text-sm font-semibold">Strongest relationships</h3>
               <p className="mt-1 text-xs text-muted-foreground">
                 Top feature pairs ranked by absolute correlation.
@@ -174,7 +180,7 @@ function DefaultByPanel() {
 
   return (
     <Card>
-      <CardHeader className="pb-3">
+      <CardHeader>
         <CardTitle className="text-base">Default rate grouped by dimension</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -205,8 +211,8 @@ function DefaultByPanel() {
           <>
             <div role="img" aria-label={`Default rate by ${EDA_FIELD_LABELS[dim] ?? dim}`}>
               <ResponsiveContainer width="100%" height={Math.max(260, chartData.length * 30)}>
-                <BarChart data={chartData} layout="vertical" margin={{ top: 24, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid stroke="hsl(var(--border))" horizontal={false} />
+                <BarChart data={chartData} layout="vertical" margin={{ top: 24, right: 64, left: 0, bottom: 8 }}>
+                  <CartesianGrid {...CHART_GRID_PROPS} />
                   <YAxis dataKey="group" type="category" width={104} tick={CHART_AXIS_TICK} />
                   <XAxis type="number" domain={[0, 100]} tick={CHART_AXIS_TICK} tickFormatter={(value: number) => formatPct(value / 100, 0)} />
                   <Tooltip {...CHART_TOOLTIP_PROPS} formatter={(value: number) => [formatPct(value / 100), "Default rate"]} />
@@ -214,43 +220,34 @@ function DefaultByPanel() {
                     x={overallDefaultPct}
                     stroke={CHART_SEMANTIC.baseline}
                     strokeDasharray="5 4"
-                    label={{
-                      value: `Portfolio ${formatPct(overallDefaultRate)}`,
-                      position: "insideTopRight",
-                      fill: "hsl(var(--foreground))",
-                      fontSize: 11,
-                    }}
+                    label={portfolioBaselineLabel(overallDefaultRate)}
                   />
                   <Bar
                     dataKey="defaultPct"
                     name="Default %"
                     maxBarSize={96}
-                    radius={[0, 4, 4, 0]}
+                    radius={HORIZONTAL_BAR_RADIUS}
                     isAnimationActive={false}
                   >
-                    {chartData.map((row) => (
-                      <Cell
-                        key={row.group}
-                        fill={
-                          row.defaultRate > overallDefaultRate
-                            ? CHART_SEMANTIC.danger
-                            : CHART_SEMANTIC.neutral
-                        }
-                      />
-                    ))}
+                    {chartData.map((row) => {
+                      const color = row.defaultRate > overallDefaultRate ? CHART_SEMANTIC.danger : CHART_SEMANTIC.neutral;
+                      return <Cell key={row.group} fill={color} />;
+                    })}
+                    {chartData.length <= 12 ? <LabelList dataKey="defaultPct" content={valueLabelContent({ horizontal: true, formatter: (value) => formatPct(Number(value) / 100) })} /> : null}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <div className="overflow-x-auto rounded-md border">
+            <p className="text-xs text-muted-foreground">The dashed line shows the portfolio default rate.</p>
+            <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b bg-muted/20 text-left text-muted-foreground">
-                    <th className="px-3 py-2 font-medium">Group</th>
-                    <th className="px-3 py-2 text-right font-medium">Count</th>
-                    <th className="px-3 py-2 text-right font-medium">Default</th>
-                    <th className="px-3 py-2 text-right font-medium">Default rate</th>
-                    <th className="px-3 py-2 text-right font-medium">Lift vs base</th>
+                    <th className="table-head px-3 py-2">Group</th>
+                    <th className="table-head px-3 py-2 text-right">Count</th>
+                    <th className="table-head px-3 py-2 text-right">Default</th>
+                    <th className="table-head px-3 py-2 text-right">Default rate</th>
+                    <th className="table-head px-3 py-2 text-right">Lift vs base</th>
                   </tr>
                 </thead>
                 <tbody>

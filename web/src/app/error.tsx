@@ -12,8 +12,8 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <Card className="w-full max-w-md border-danger/30 shadow-sm">
+    <div className="flex items-center justify-center p-5">
+      <Card className="w-full max-w-md border border-dashed border-danger/30">
         <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
           <span
             className="grid h-14 w-14 place-items-center rounded-full bg-danger/10 text-danger"

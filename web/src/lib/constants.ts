@@ -3,8 +3,9 @@
 /** Frontend API base URL. */
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api";
 
-export const DEFAULT_PAGE_SIZE = 20;
-export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
+// Line (2026-10-24): 15 rows keep the Customers page inside one window at 1920 x 1080-class screens.
+export const DEFAULT_PAGE_SIZE = 15;
+export const PAGE_SIZE_OPTIONS = [10, 15, 20, 50, 100] as const;
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "CreditMiner";
 
 export const DATASET_SOURCE =

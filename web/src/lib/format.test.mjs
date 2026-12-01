@@ -7,6 +7,21 @@ const require = createRequire(import.meta.url);
 const ts = require("typescript");
 const modules = new Map();
 
+test("amounts retain numeric precision without repeating a contextual currency unit", () => {
+  const f = loadModule("format");
+  assert.equal(f.formatAmount(167442.005), "167,442");
+  assert.equal(`${f.formatAmount(50000)} to ${f.formatAmount(240000)}`, "50,000 to 240,000");
+  assert.equal(f.formatAmount(-1250.6), "-1,251");
+  for (const value of [null, undefined, NaN, Infinity]) assert.equal(f.formatAmount(value), "n/a");
+  assert.equal(f.formatAmountShort(50000), "50k");
+  assert.equal(f.formatAmountShort(1000000), "1.0M");
+  assert.equal(f.formatAmountShort(-50000), "-50k");
+  assert.equal(f.formatAmountShort(null), "n/a");
+  assert.equal(f.formatAmountContext("Credit limit: NT$292k vs NT$167k"), "Credit limit (NT$): 292k vs 167k");
+  assert.equal(f.formatAmountContext("Credit limit (NT$): 292k vs 167k"), "Credit limit (NT$): 292k vs 167k");
+  assert.equal(f.formatAmountContext("Average utilization: 9% vs 37%"), "Average utilization: 9% vs 37%");
+});
+
 function loadModule(name) {
   if (modules.has(name)) return modules.get(name);
   const source = readFileSync(new URL(`./${name}.ts`, import.meta.url), "utf8");
@@ -99,12 +114,22 @@ test("persona traits translate legacy prefixes while preserving current API stri
 
 test("all formatters show n/a for missing and nonfinite values, preserving zero", () => {
   const f = loadModule("format");
-  for (const formatter of Object.values(f)) {
+  for (const [name, formatter] of Object.entries(f)) {
+    if (name === "sentenceCase" || name === "formatAmountContext") continue;
     for (const value of [null, undefined, NaN, Infinity, -Infinity]) {
       assert.equal(formatter(value), "n/a");
     }
     assert.notEqual(formatter(0), "n/a");
   }
+});
+
+test("sentence case uppercases the first letter and preserves API acronyms", () => {
+  const { sentenceCase } = loadModule("format");
+  assert.equal(sentenceCase("default at 0% average utilization"), "Default at 0% average utilization");
+  assert.equal(sentenceCase("  default with NT$ credit"), "  Default with NT$ credit");
+  assert.equal(sentenceCase("CV F1"), "CV F1");
+  assert.equal(sentenceCase("2 months late"), "2 months late");
+  assert.equal(sentenceCase(""), "");
 });
 
 test("rule thresholds use field units and preserve inequality boundaries", () => {

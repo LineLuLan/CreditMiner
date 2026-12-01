@@ -2,10 +2,11 @@
 
 import { FactsProvider } from "@/components/charts/FactValue";
 import { useState } from "react";
-import { Lightbulb } from "lucide-react";
+import { ChevronsDownUp, ChevronsUpDown, Lightbulb } from "lucide-react";
 import { InsightVisualCard } from "@/components/insights/InsightVisualCard";
 import { Header } from "@/components/layout/Header";
-import { Button } from "@/components/ui/button";
+import { OutlineIconButton } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useInsights, useInsightVisuals } from "@/hooks/useInsights";
 
@@ -32,21 +33,22 @@ export default function InsightsPage() {
   return (
     <FactsProvider sources={{ insights, visuals }}>
     <div className="insights-page flex min-w-0 flex-col">
-      <Header title="Insights" />
-      <main className="min-w-0 flex-1 space-y-5 p-4 xl:p-5">
-        <section className="flex flex-wrap items-end justify-between gap-4 rounded-xl border bg-muted border-l-4 border-primary p-5">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Default signals</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Start with the number. Open details when you need evidence.
-            </p>
-          </div>
-          {insights?.length ? (
-            <Button type="button" variant="outline" onClick={setAllDetails} className="print:hidden">
+      <Header />
+      <main className="min-w-0 flex-1 space-y-5 p-4 pt-3 sm:p-5 sm:pt-4">
+        <PageHeader
+          title="Default signals"
+          subtitle="Start with the number. Open details when you need evidence."
+          controls={insights?.length ? (
+            <OutlineIconButton
+              type="button"
+              icon={allExpanded ? <ChevronsDownUp className="h-4 w-4" /> : <ChevronsUpDown className="h-4 w-4" />}
+              onClick={setAllDetails}
+              className="print:hidden"
+            >
               {allExpanded ? "Collapse all" : "Expand all"}
-            </Button>
+            </OutlineIconButton>
           ) : null}
-        </section>
+        />
 
         {isLoading ? (
           <div className="grid gap-4 lg:grid-cols-2">
@@ -55,13 +57,13 @@ export default function InsightsPage() {
             ))}
           </div>
         ) : error ? (
-          <p className="rounded-lg border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+          <p className="rounded-lg border border-dashed border-danger/30 bg-danger/5 p-4 text-sm text-danger">
             {(error as { message?: string }).message ?? "Insights are unavailable."}
           </p>
         ) : insights?.length ? (
           <section
             aria-label="All insights"
-            className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2 print:grid-cols-1"
+            className="grid min-w-0 items-start gap-4 lg:grid-cols-2 print:grid-cols-1"
           >
             {insights.map((insight) => (
               <InsightVisualCard

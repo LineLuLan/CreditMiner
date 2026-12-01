@@ -2,8 +2,11 @@
 
 import * as React from "react";
 import { Header } from "@/components/layout/Header";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { ChevronLeft, ChevronRight, Filter as FilterIcon } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
+import { SoftChip } from "@/components/ui/soft-chip";
+import { useFacts } from "@/hooks/useFacts";
+import { OutlineIconButton } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import {
@@ -20,7 +23,7 @@ import type { Cluster } from "@/types/api.types";
 import { useOverview } from "@/hooks/useOverview";
 import { useCustomer, useCustomers } from "@/hooks/useCustomers";
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, featureLabel, EDUCATION_LABELS, MARRIAGE_LABELS } from "@/lib/constants";
-import { formatDecimal, formatInt, formatNt, formatPct } from "@/lib/format";
+import { formatDecimal, formatInt, formatAmount, formatPct } from "@/lib/format";
 import { CustomerTable } from "./CustomerTable";
 
 const DEFAULT_OPTIONS = [
@@ -60,6 +63,7 @@ export default function CustomersPage() {
   const { data, isLoading, error, isFetching } = useCustomers(params);
   const { data: clusters } = useClusters();
   const { data: overview } = useOverview();
+  const facts = useFacts({ overview });
   const { data: anomalies, error: anomalyError } = useAnomalies();
   const clusterOptions = [
     { value: "all", label: "All personas" },
@@ -73,18 +77,25 @@ export default function CustomersPage() {
   React.useEffect(() => setPage(1), [defaultFlag, clusterId, sort, size]);
 
   return (
-    <div className="flex min-w-0 flex-col">
-      <Header title="Customers" />
-      <div className="min-w-0 flex-1 space-y-4 p-4 xl:p-5">
-        <Card>
-          <CardContent className="space-y-3 pt-6">
-            <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="flex min-w-0 flex-col xl:h-screen xl:overflow-y-auto">
+      <Header />
+      {/* Line (2026-10-24): at xl the table card fills the viewport so 15 rows stretch instead of leaving empty space below. */}
+      <div className="min-w-0 flex-1 space-y-4 p-4 pt-3 sm:p-5 sm:pt-4 xl:flex xl:min-h-0 xl:flex-col xl:p-4 xl:pt-3">
+        <PageHeader title="Customers" controls={<>
+          <SoftChip>{data ? `${formatInt(data.total)} total` : isLoading ? "Loading..." : "n/a"}{isFetching && !isLoading ? " \u00b7 refreshing..." : ""}</SoftChip>
+          <OutlineIconButton icon={<FilterIcon aria-hidden />} type="button" aria-pressed={defaultFlag === "Yes"} onClick={() => setDefaultFlag("Yes")}>
+            Default only
+          </OutlineIconButton>
+        </>} />
+        <CustomerTable
+          toolbar={
+            <div data-customers-toolbar className="flex flex-wrap items-center gap-2 p-3">
               <Filter label="Default status">
                 <Select
                   value={defaultFlag}
                   onValueChange={(value) => setDefaultFlag(value as "all" | "No" | "Yes")}
                 >
-                  <SelectTrigger aria-label="Filter by default status" className="w-full">
+                  <SelectTrigger aria-label="Filter by default status" className="h-9 w-40">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -100,7 +111,7 @@ export default function CustomersPage() {
                 <Select value={clusterId} onValueChange={setClusterId}>
                   <SelectTrigger
                     aria-label="Filter by persona"
-                    className="w-full min-w-0 [&>span]:truncate"
+                    className="h-9 w-48 min-w-0 [&>span]:truncate"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -115,7 +126,7 @@ export default function CustomersPage() {
               </Filter>
               <Filter label="Sort">
                 <Select value={sort} onValueChange={setSort}>
-                  <SelectTrigger aria-label="Sort clients" className="w-full">
+                  <SelectTrigger aria-label="Sort clients" className="h-9 w-44 [&>span]:truncate">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -129,7 +140,7 @@ export default function CustomersPage() {
               </Filter>
               <Filter label="Page size">
                 <Select value={String(size)} onValueChange={(value) => setSize(Number(value))}>
-                  <SelectTrigger aria-label="Page size" className="w-full">
+                  <SelectTrigger aria-label="Page size" className="h-9 w-20">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -142,26 +153,7 @@ export default function CustomersPage() {
                 </Select>
               </Filter>
             </div>
-            <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-              <span className="text-xs font-medium text-muted-foreground">Quick filter</span>
-              <Button
-                type="button"
-                size="sm"
-                variant={defaultFlag === "Yes" ? "secondary" : "outline"}
-                aria-pressed={defaultFlag === "Yes"}
-                onClick={() => setDefaultFlag("Yes")}
-              >
-                Default only
-              </Button>
-            </div>
-            <div className="text-sm text-muted-foreground">
-              {data ? `${formatInt(data.total)} total` : isLoading ? "Loading..." : "n/a"}
-              {isFetching && !isLoading ? " \u00b7 refreshing..." : ""}
-            </div>
-          </CardContent>
-        </Card>
-
-        <CustomerTable
+          }
           errorMessage={
             error
               ? ((error as { message?: string }).message ?? "Failed to load clients")
@@ -173,44 +165,46 @@ export default function CustomersPage() {
           clusters={clusters}
           anomalies={anomalyError ? undefined : anomalies}
           baselineRate={overview?.defaultRate}
+          meanPayRatio={facts.getFact("avg-pay-ratio").value}
           onSelect={setOpenId}
+          footer={<div data-customers-footer className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-1 xl:h-11 xl:flex-nowrap">
+              {anomalyError ? (
+                <p className="text-xs text-danger">
+                  Ranked anomaly evidence is unavailable. Outlier badges are hidden.
+                </p>
+              ) : anomalies ? (
+                <p className="text-xs text-muted-foreground">
+                  Outlier badges mark the {formatInt(anomalies.length)} clients flagged by the anomaly check.
+                </p>
+              ) : null}
+
+              {data ? (
+                <div className="ml-auto flex shrink-0 items-center gap-3 text-sm">
+                  <span className="text-muted-foreground">
+                    Page {formatInt(data.page)} / {formatInt(totalPages)}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <OutlineIconButton
+                      icon={<ChevronLeft aria-hidden />}
+                      size="sm"
+                      disabled={page <= 1}
+                      onClick={() => setPage((current) => Math.max(1, current - 1))}
+                    >
+                      Previous
+                    </OutlineIconButton>
+                    <OutlineIconButton
+                      icon={<ChevronRight aria-hidden />}
+                      size="sm"
+                      disabled={page >= totalPages}
+                      onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                    >
+                      Next
+                    </OutlineIconButton>
+                  </div>
+                </div>
+              ) : null}
+          </div>}
         />
-
-        {anomalyError ? (
-          <p className="text-xs text-danger">
-            Ranked anomaly evidence is unavailable. Outlier badges are hidden.
-          </p>
-        ) : anomalies ? (
-          <p className="text-xs text-muted-foreground">
-            Outlier badges mark the {formatInt(anomalies.length)} clients flagged by the anomaly check.
-          </p>
-        ) : null}
-
-        {data ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-            <span className="text-muted-foreground">
-              Page {formatInt(data.page)} / {formatInt(totalPages)}
-            </span>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages}
-                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
-        ) : null}
       </div>
       <CustomerDetailDialog id={openId} clusters={clusters} onClose={() => setOpenId(null)} />
     </div>
@@ -220,8 +214,8 @@ export default function CustomersPage() {
 function Filter({ label, children }: { label: string; children: React.ReactElement }) {
   const id = React.useId();
   return (
-    <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={id} className="text-xs text-muted-foreground">
+    <div className="flex min-w-0 items-center gap-2">
+      <Label htmlFor={id} className="shrink-0 text-xs text-muted-foreground">
         {label}
       </Label>
       {React.cloneElement(children, { id })}
@@ -315,13 +309,13 @@ function CustomerDetailGrid({
 }) {
   const cluster = clusters?.find((item) => item.clusterId === data.clusterId);
   return (
-    <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2">
       {Object.entries(data).map(([key, value]) => (
         <div
           key={key}
-          className="flex min-w-0 items-baseline justify-between gap-4 border-b py-1.5 text-sm"
+          className="flex min-w-0 items-baseline justify-between gap-4 py-1.5 text-sm"
         >
-          <span className="text-muted-foreground">{HUMANIZE[key] ?? key}</span>
+          <span className="text-muted-foreground">{HUMANIZE[key] ?? key}{NT_KEYS.has(key) ? " (NT$)" : ""}</span>
           <span className="min-w-0 break-words text-right font-medium">
             {key === "clusterId" && cluster
               ? (cluster.displayName ?? cluster.personaName)
@@ -337,7 +331,7 @@ function formatValue(key: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "n/a";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "number") {
-    if (NT_KEYS.has(key)) return formatNt(value);
+    if (NT_KEYS.has(key)) return formatAmount(value);
     if (PCT_KEYS.has(key)) return formatPct(value, 1);
     if (STATUS_KEYS.has(key)) return repaymentStatus(value);
     if (Number.isInteger(value)) return formatInt(value);

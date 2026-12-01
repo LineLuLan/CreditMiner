@@ -5,6 +5,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -13,11 +14,11 @@ import {
 } from "recharts";
 import { DonutChart } from "@/components/charts/DonutChart";
 import {
-  CHART_AXIS_TICK,
+  CHART_AXIS_TICK, CHART_GRID_PROPS, HORIZONTAL_BAR_RADIUS, valueLabelContent, portfolioBaselineLabel,
   CHART_SEMANTIC,
   CHART_TOOLTIP_PROPS,
 } from "@/components/charts/chart-theme";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { formatInt, formatPct } from "@/lib/utils";
 import { friendlyRuleValue } from "@/lib/rules-format";
 import { PAY_STATUS_LABELS, featureLabel } from "@/lib/constants";
@@ -67,30 +68,30 @@ export function DataUnderstandingSection({
       title="3 Data understanding"
       takeaway={`${formatPct(report.dataset.defaultRate)} of ${formatInt(report.dataset.totalRows)} clients defaulted the next month.`}
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <DataMetric label="Rows" value={formatInt(report.dataset.totalRows)} />
         <DataMetric label="Columns" value={formatInt(report.dataset.totalColumns)} />
         <DataMetric label="Numeric" value={formatInt(report.dataset.numericColumns)} />
         <DataMetric label="Categorical" value={formatInt(report.dataset.categoricalColumns)} />
       </div>
-      <div className="report-chart-grid grid gap-5 lg:grid-cols-2">
+      <div className="report-chart-grid grid gap-4 lg:grid-cols-2">
         <ReportFigure
           id="class-balance"
           caption={`Default class balance for ${formatInt(report.dataset.totalRows)} clients.`}
         >
-          <Card className="break-inside-avoid">
+          <div className="break-inside-avoid">
             <CardContent className="report-chart p-3">
               <DonutChart data={classBalance} height={250} />
             </CardContent>
-          </Card>
+          </div>
         </ReportFigure>
         <ReportTable id="tier-balance" caption="Risk-tier balance in the prepared dataset.">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-muted/30">
-                <th className="p-3 text-left">Tier</th>
-                <th className="p-3 text-right">Clients</th>
-                <th className="p-3 text-right">Share</th>
+                <th className="table-head p-3 text-left">Tier</th>
+                <th className="table-head p-3 text-right">Clients</th>
+                <th className="table-head p-3 text-right">Share</th>
               </tr>
             </thead>
             <tbody>
@@ -112,7 +113,7 @@ export function DataUnderstandingSection({
         caption={`Default rate by ${dimensionLabel}. The dashed line shows the portfolio rate.`}
       >
         {chartData.length > 0 ? (
-          <Card className="break-inside-avoid">
+          <div className="break-inside-avoid">
             <CardContent className="p-3">
               <div
                 className="report-chart h-72 w-full"
@@ -123,9 +124,9 @@ export function DataUnderstandingSection({
                   <BarChart
                     data={chartData}
                     layout="vertical"
-                    margin={{ top: 12, right: 28, bottom: 8, left: 12 }}
+                    margin={{ top: 24, right: 64, bottom: 8, left: 12 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                    <CartesianGrid {...CHART_GRID_PROPS} />
                     <XAxis
                       type="number"
                       domain={[0, maxRate]}
@@ -144,31 +145,29 @@ export function DataUnderstandingSection({
                     />
                     <ReferenceLine
                       x={report.dataset.defaultRate}
-                      stroke={CHART_SEMANTIC.warning}
+                      stroke={CHART_SEMANTIC.baseline}
                       strokeDasharray="5 4"
+                      label={portfolioBaselineLabel(report.dataset.defaultRate)}
                     />
                     <Bar
                       dataKey="defaultRate"
                       name="Default rate"
-                      radius={[0, 4, 4, 0]}
+                      radius={HORIZONTAL_BAR_RADIUS}
                       isAnimationActive={false}
                     >
                       {chartData.map((row) => (
                         <Cell
                           key={row.group}
-                          fill={
-                            row.defaultRate > report.dataset.defaultRate
-                              ? CHART_SEMANTIC.danger
-                              : CHART_SEMANTIC.neutral
-                          }
+                          fill={row.defaultRate > report.dataset.defaultRate ? CHART_SEMANTIC.danger : CHART_SEMANTIC.neutral}
                         />
                       ))}
+                      {chartData.length <= 12 ? <LabelList dataKey="defaultRate" content={valueLabelContent({ horizontal: true, formatter: (value) => formatPct(value, 1) })} /> : null}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </CardContent>
-          </Card>
+          </div>
         ) : (
           <EmptyEvidence>
             Default-by-dimension evidence is unavailable. The report remains readable without it.
@@ -210,7 +209,7 @@ export function DataPreparationSection({ report }: { report: MiningReport }) {
       </p>
       <DataPreparationCharts rewrites={rewrites} outliers={outliers} />
       <ReportDetails label="Data tables" className="report-detail-print">
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <ReportTable
             id="unknown-rewrites"
             caption="Categorical codes mapped to labels; undocumented codes rewritten to Other."
@@ -270,7 +269,7 @@ export function DataPreparationSection({ report }: { report: MiningReport }) {
           <thead>
             <tr className="border-b bg-muted/30">
               {["Feature", "Type", "Formula", "Mean", "Std", "Min", "Max"].map((head) => (
-                <th key={head} className="p-3 text-left font-medium">
+                <th key={head} className="table-head p-3 text-left font-medium">
                   {head}
                 </th>
               ))}
@@ -309,12 +308,12 @@ export function DataPreparationSection({ report }: { report: MiningReport }) {
 
 function DataMetric({ label, value }: { label: string; value: string }) {
   return (
-    <Card className="break-inside-avoid">
+    <div className="break-inside-avoid rounded-control bg-muted/40">
       <CardContent className="p-4">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
       </CardContent>
-    </Card>
+    </div>
   );
 }
 
@@ -324,7 +323,7 @@ function SimpleTable({ headers, rows }: { headers: string[]; rows: string[][] })
       <thead>
         <tr className="border-b bg-muted/30">
           {headers.map((head) => (
-            <th key={head} className="p-3 text-left font-medium">
+            <th key={head} className="table-head p-3 text-left font-medium">
               {head}
             </th>
           ))}

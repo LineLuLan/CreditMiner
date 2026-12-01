@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { ArrowLeftRight, ChartNoAxesColumn, Equal, ScanLine } from "lucide-react";
 import { HistogramChart } from "@/components/charts/HistogramChart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { SoftChip } from "@/components/ui/soft-chip";
 import {
   Select,
   SelectContent,
@@ -16,7 +19,7 @@ import { useOverview } from "@/hooks/useOverview";
 import { hasCompleteClassSeries } from "./distribution-bins";
 import { useEdaDistribution } from "@/hooks/useEda";
 import { EDA_FIELD_LABELS, EDA_FIELD_UNITS, EDA_NUMERIC_COLS } from "@/lib/constants";
-import { formatDecimal, formatNt, formatRatio } from "@/lib/format";
+import { formatDecimal, formatAmount, formatNt, formatRatio } from "@/lib/format";
 import type { EdaDistributionSeries, EdaDistributionStats } from "@/types/api.types";
 
 export function DistributionPanel() {
@@ -44,11 +47,11 @@ export function DistributionPanel() {
 
   return (
     <Card>
-      <CardHeader className="pb-3">
+      <CardHeader>
         <CardTitle className="text-base">Client distribution</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid items-end gap-3 sm:grid-cols-3 lg:max-w-4xl">
+      <CardContent className="space-y-5">
+        <div className="grid items-end gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor={colId} className="text-xs text-muted-foreground">
               Column
@@ -80,7 +83,7 @@ export function DistributionPanel() {
           </div>
           <div className="space-y-1.5">
             <span className="block text-xs text-muted-foreground">Compare classes</span>
-            <div className="flex h-10 items-center gap-2">
+            <div className="flex min-h-10 items-center gap-2 rounded-control bg-muted/40 px-3 py-2">
               <button
                 id={splitId}
                 type="button"
@@ -116,10 +119,10 @@ export function DistributionPanel() {
             No observations are available for this column.
           </div>
         ) : distribution ? (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {defaultMedian != null && currentMedian != null ? (
-              <p className="rounded-md border-l-4 border-primary bg-muted/30 p-3 text-sm font-medium">
-                Defaulters&apos; median credit limit is {formatNt(defaultMedian)} vs {formatNt(currentMedian)} for non-defaulters.
+              <p className="rounded-control bg-muted/40 p-3 text-sm font-medium">
+                Defaulters&apos; median credit limit is {formatNt(defaultMedian)} vs {formatAmount(currentMedian)} for non-defaulters.
               </p>
             ) : null}
             <div role="img" aria-label={`Client distribution for ${EDA_FIELD_LABELS[col] ?? col}`}>
@@ -135,7 +138,7 @@ export function DistributionPanel() {
               />
             </div>
             <p className="text-xs leading-5 text-muted-foreground">
-              {EDA_FIELD_UNITS[col] === "NT$" ? "Amounts in NT$. " : EDA_FIELD_UNITS[col] === "years" ? "Age in years. " : ""}
+              {EDA_FIELD_UNITS[col] === "years" ? "Age in years. " : ""}
               {hasUsableSplitSeries ? "Bars count clients; the line shows the default rate within each bin." : "Default rate per bin is unavailable without class counts."}
             </p>
             {!!distribution.notes?.length && (
@@ -166,39 +169,36 @@ function DistributionStatsStrip({ series, col, aggregate = false }: { series: Ed
   );
 
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
+    <div className="space-y-5">
       {available.map((item) => (
-        <section key={item.label} className="rounded-md border bg-muted/10 p-3">
-          <h3 className="mb-2 text-sm font-medium">{aggregate ? "All clients" : displayDefaultClass(item.label)}</h3>
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
-            <StatValue label="Mean" value={formatMetric(item.stats.mean, col)} />
-            <StatValue label="Median" value={formatMetric(item.stats.median, col)} />
+        <section key={item.label} className="space-y-3" aria-label={`${aggregate ? "All clients" : displayDefaultClass(item.label)} statistics`}>
+          <h3 className="text-sm font-medium"><SoftChip tone={aggregate ? "primary" : item.label === "Yes" ? "danger" : "neutral"}>{aggregate ? "All clients" : displayDefaultClass(item.label)}</SoftChip></h3>
+          <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatValue icon={<ChartNoAxesColumn aria-hidden />} label="Mean" value={formatMetric(item.stats.mean, col)} />
+            <StatValue icon={<Equal aria-hidden />} label="Median" value={formatMetric(item.stats.median, col)} />
             <StatValue
-              label="Q1-Q3"
+              icon={<ScanLine aria-hidden />}
+              label="IQR (Q1-Q3)"
               value={`${formatMetric(item.stats.q1, col)} to ${formatMetric(item.stats.q3, col)}`}
             />
             <StatValue
+              icon={<ArrowLeftRight aria-hidden />}
               label="Min-max"
               value={`${formatMetric(item.stats.min, col)} to ${formatMetric(item.stats.max, col)}`}
             />
-          </dl>
+          </div>
         </section>
       ))}
     </div>
   );
 }
 
-function StatValue({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[11px] text-muted-foreground">{label}</dt>
-      <dd className="break-words text-xs font-semibold tabular-nums">{value}</dd>
-    </div>
-  );
+function StatValue({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return <KpiCard className="self-stretch rounded-[var(--radius-control)] bg-muted/40 shadow-none" icon={icon} label={label} value={<span className="block text-xl leading-6">{value}</span>} />;
 }
 
 function formatMetric(value: number, col: string): string {
-  if (EDA_FIELD_UNITS[col] === "NT$") return formatNt(value);
+  if (EDA_FIELD_UNITS[col] === "NT$") return formatAmount(value);
   if (EDA_FIELD_UNITS[col] === "ratio") return formatRatio(value);
   if (EDA_FIELD_UNITS[col] === "years") return `${formatDecimal(value, 1)} years`;
   if (EDA_FIELD_UNITS[col] === "months") return `${formatDecimal(value, 2)} months`;

@@ -1,4 +1,4 @@
-import type { RuleFamily, RuleFamiliesResponse } from "@/lib/schemas";
+import type { RuleFamily } from "@/lib/schemas";
 import { EDA_FIELD_UNITS, PAY_STATUS_LABELS, FEATURE_LABELS, CATEGORY_LABELS } from "@/lib/constants";
 import { formatDecimal, formatInt, formatNt, formatPct } from "@/lib/format";
 
@@ -231,22 +231,4 @@ export function filterRuleFamilies(families: RuleFamily[], minLift: number): Rul
   return families.filter((family) =>
     family.baseRule ? family.baseRule.lift >= minLift : minLift === 1,
   );
-}
-
-export function ruleLadders(families: RuleFamily[], groups: RuleFamiliesResponse["groups"]) {
-  const conditionValue = (family: RuleFamily) => {
-    const value = String(
-      family.baseRule!.conditions?.find((condition) => condition.attribute === family.attribute)
-        ?.value ?? "",
-    );
-    return Number(value.match(/-?\d+(?:\.\d+)?/)?.[0] ?? 0);
-  };
-  return groups
-    .map((group) => ({
-      ...group,
-      families: families
-        .filter((family) => family.baseRule && group.familyIds.includes(family.familyId))
-        .sort((a, b) => conditionValue(a) - conditionValue(b)),
-    }))
-    .filter((group) => group.families.length >= 2);
 }

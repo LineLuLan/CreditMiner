@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { SoftChip } from "@/components/ui/soft-chip";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -18,7 +19,8 @@ import { formatInt, formatPct, formatMultiplier } from "@/lib/format";
 import { featureLabel } from "@/lib/constants";
 import { finiteNumber, safeRatio } from "@/components/clusters/clusters-view";
 
-import { CHART_SEMANTIC, personaColor, personaIdentityColor } from "@/lib/chart-theme";
+import { personaIdentityColor } from "@/lib/chart-theme";
+import { multiplierTone } from "@/lib/risk-direction";
 
 const PAGE_SIZE = 20;
 
@@ -38,7 +40,6 @@ export function ClusterCustomersDialog({
   defaultRate,
   defaultRateMultiplier,
   baselineRate,
-  lowest = false,
   onClose,
 }: Props) {
   const [page, setPage] = React.useState(1);
@@ -50,7 +51,6 @@ export function ClusterCustomersDialog({
     setPage(1);
   }, [clusterId]);
 
-  const color = personaColor(defaultRateMultiplier ?? safeRatio(defaultRate, baselineRate), lowest);
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.size)) : 1;
 
   return (
@@ -67,14 +67,13 @@ export function ClusterCustomersDialog({
             ) : null}
           </DialogTitle>
           {finiteNumber(defaultRate) ? (
-            <Badge
-              variant={color === CHART_SEMANTIC.danger ? "danger" : color === CHART_SEMANTIC.warning ? "warning" : "secondary"}
-              style={{ borderColor: color }}
-              className={color === CHART_SEMANTIC.warning ? "w-fit bg-warning/15 text-foreground hover:bg-warning/15" : "w-fit"}
+            <SoftChip
+              tone={multiplierTone(defaultRateMultiplier ?? safeRatio(defaultRate, baselineRate))}
+              className="w-fit"
             >
               {formatPct(defaultRate)} default {"\u00b7"}{" "}
               {formatMultiplier(defaultRateMultiplier ?? safeRatio(defaultRate, baselineRate))}
-            </Badge>
+            </SoftChip>
           ) : null}
         </DialogHeader>
 

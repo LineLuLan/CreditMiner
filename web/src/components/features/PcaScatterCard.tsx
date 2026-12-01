@@ -23,7 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEdaPca2d, usePcaMeta } from "@/hooks/useEda";
-import { personaIdentityColor } from "@/lib/chart-theme";
+import { CHART_GRID_PROPS, personaIdentityColor } from "@/lib/chart-theme";
 import { formatDecimal, formatInt, formatPct } from "@/lib/format";
 import { pcaView, sortPersonas, personaMultiplier, samplePcaPersonas, PCA_POINTS_PER_PERSONA } from "@/components/clusters/clusters-view";
 import type { Cluster, PcaPoint } from "@/types/api.types";
@@ -49,7 +49,7 @@ export function PcaScatterCard({
     <Card className="min-w-0">
       <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
-          <CardTitle className="text-base">How the personas separate</CardTitle>
+          <CardTitle className="card-title">How the personas separate</CardTitle>
           <p className="text-sm text-muted-foreground">
             PCA projects scaled features onto the first two principal components.
           </p>
@@ -100,7 +100,7 @@ export function PcaScatterCard({
             >
               <ResponsiveContainer width="100%" height={380}>
                 <ScatterChart margin={{ top: 8, right: 20, bottom: 24, left: 12 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid {...CHART_GRID_PROPS} />
                   <XAxis
                     type="number"
                     dataKey="x"

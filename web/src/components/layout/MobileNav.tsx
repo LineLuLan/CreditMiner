@@ -100,11 +100,11 @@ export function MobileNav() {
           />
           <aside
             className={cn(
-              "relative flex h-full w-72 max-w-[80vw] flex-col border-r bg-card shadow-xl transition-transform duration-200 ease-out",
+              "relative flex h-full w-72 max-w-[80vw] flex-col bg-card shadow-xl transition-transform duration-200 ease-out",
               open ? "translate-x-0" : "-translate-x-full",
             )}
           >
-            <div className="flex h-16 items-center justify-between border-b px-4">
+            <div className="flex h-16 items-center justify-between px-4">
               <Link
                 href="/"
                 className="flex items-center gap-2 text-lg font-bold tracking-tight"
@@ -146,7 +146,7 @@ export function MobileNav() {
                 );
               })}
             </nav>
-            <div className="border-t p-4 text-xs text-muted-foreground">
+            <div className="p-4 text-xs text-muted-foreground">
               <p className="font-medium text-foreground">Demo build</p>
               <p>CRISP-DM {"\u00b7"} UCI credit default</p>
             </div>

@@ -7,6 +7,7 @@ import { ClusteringSection } from "./ClusteringSection";
 import { ConclusionsSection } from "./ConclusionsSection";
 import { DataPreparationSection, DataUnderstandingSection } from "./DataSections";
 import { EvaluationSection } from "./EvaluationSection";
+import { TeamTable } from "./TeamTable";
 import { ExecutiveSummary } from "./ExecutiveSummary";
 import { IntroductionSection } from "./IntroductionSection";
 import { Appendices, InsightsSection, LimitationsSection } from "./InsightsAndAppendices";
@@ -35,10 +36,12 @@ export function MiningReportDocument({
   usePrintExpandedDetails();
   return (
     <CaptionRegistry>
-      <div className="grid min-w-0 gap-5 xl:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[220px_minmax(0,1fr)]">
         <ReportToc />
-        <main className="report-document min-w-0 space-y-10">
-          <IntroductionSection report={report} />
+        <main className="report-document min-w-0 space-y-5">
+          <IntroductionSection report={report}>
+            <TeamTable />
+          </IntroductionSection>
           <ExecutiveSummary report={report} />
           <DataUnderstandingSection
             report={report}
@@ -53,12 +56,9 @@ export function MiningReportDocument({
           >
             <section aria-label="Algorithms and improvements" className="space-y-5">
               <AlgorithmCards report={report} />
-              <div className="section-divider" />
               <ClassificationSection report={report} />
             </section>
-            <div className="section-divider" />
             <ClusteringSection report={report} />
-            <div className="section-divider" />
             <section id="section-5-3" className="scroll-mt-20 space-y-5">
               <h3 className="report-heading text-xl font-semibold">5.3 Association rules and anomalies</h3>
               <RulesSection
@@ -66,10 +66,8 @@ export function MiningReportDocument({
                 defaultRules={defaultRules}
                 nonDefaultRules={nonDefaultRules}
               />
-              <div className="section-divider" />
               <AnomalySection report={report} />
             </section>
-            <div className="section-divider" />
             <SequenceSection value={report.sequences} />
           </ReportSection>
           <EvaluationSection report={report} compactRuntime />

@@ -3,7 +3,7 @@
 import { ConfusionMatrix } from "@/components/charts/ConfusionMatrix";
 import { PrCurveChart } from "@/components/charts/PrCurveChart";
 import { RocCurveChart } from "@/components/charts/RocCurveChart";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { formatInt, formatPct } from "@/lib/utils";
 import type { ReactNode } from "react";
 import type { MiningReport } from "@/types/api.types";
@@ -47,11 +47,11 @@ export function EvaluationSection({
       title="6 Evaluation"
       takeaway={`Selection rule: ${selectionRule ?? "F1 for the default class first, ROC AUC as the tiebreaker"}.`}
     >
-      <Card className="break-inside-avoid border-primary/30 bg-primary/5">
+      <div className="break-inside-avoid rounded-control bg-muted/40">
         <CardContent className="p-4 text-sm font-medium leading-6">
           {modelDeploymentStatement(report, false)}
         </CardContent>
-      </Card>
+      </div>
 
       <FeatureImportanceEvidence report={report} />
 
@@ -59,7 +59,7 @@ export function EvaluationSection({
 
       <RuntimeAnalysis variants={variants} best={best} figureId={ids.runtimeFigure} tableId={ids.runtimeTable} compact={compactRuntime} cvFolds={split?.cvFolds} />
 
-      <div className="report-chart-grid grid gap-5 xl:grid-cols-2">
+      <div className="report-chart-grid grid gap-4 xl:grid-cols-2">
         <ReportFigure
           id={ids.roc}
           caption={`ROC curves for ${canonical.length} canonical algorithms on the held-out test set${testRows ? ` (n = ${formatInt(testRows)})` : ""}.`}
@@ -93,18 +93,18 @@ export function EvaluationSection({
         id={ids.best}
         caption={`Confusion matrix for the selected ${modelLabel(best?.algo, best?.variant)} on the held-out test set.`}
       >
-        <Card className="break-inside-avoid">
+        <div className="break-inside-avoid">
           <CardContent className="mx-auto max-w-2xl p-5">
             <ConfusionMatrix labels={matrix?.labels} matrix={matrix?.matrix} />
           </CardContent>
-        </Card>
+        </div>
       </ReportFigure>
 
       <ReportFigure
         id={ids.others}
         caption={`Confusion matrices for the other ${others.length} evaluated variants.`}
       >
-        <details className="report-details-visual rounded-lg border bg-card p-4">
+        <details className="report-details-visual rounded-control bg-muted/40 p-4">
           <summary className="cursor-pointer font-semibold">Show other model matrices</summary>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {others.map((variant) => (

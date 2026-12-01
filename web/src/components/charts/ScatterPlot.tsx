@@ -10,7 +10,7 @@ import {
   YAxis,
   ZAxis,
 } from "recharts";
-import { CHART_AXIS_TICK, CHART_TOOLTIP_PROPS } from "@/components/charts/chart-theme";
+import { CHART_AXIS_TICK, CHART_GRID_PROPS, CHART_TOOLTIP_PROPS } from "@/components/charts/chart-theme";
 import { CLUSTER_COLORS } from "@/lib/constants";
 
 export interface ScatterPoint {
@@ -40,7 +40,7 @@ export function ScatterPlot({ data, xLabel, yLabel, height = 360 }: Props) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <ScatterChart margin={{ top: 16, right: 16, bottom: 32, left: 16 }}>
-        <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+        <CartesianGrid {...CHART_GRID_PROPS} />
         <XAxis type="number" dataKey="x" name={xLabel} tick={CHART_AXIS_TICK} />
         <YAxis type="number" dataKey="y" name={yLabel} tick={CHART_AXIS_TICK} />
         <ZAxis type="number" dataKey="z" range={[40, 120]} />

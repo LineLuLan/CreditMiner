@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { CHART_SEMANTIC as SEMANTIC, CLUSTER_COLORS } from "@/lib/chart-theme";
 
-export { CLUSTER_COLORS, clusterColor } from "@/lib/chart-theme";
+export { CLUSTER_COLORS, clusterColor, BAR_RADIUS, HORIZONTAL_BAR_RADIUS, CHART_GRID_PROPS, valueLabelProps, valueLabelContent, portfolioBaselineLabel, highlightTint, funnelArea } from "@/lib/chart-theme";
 
 /** Theme-aware categorical palette (light/dark via CSS vars). */
 export const CHART_COLORS = CLUSTER_COLORS;
@@ -19,7 +19,7 @@ export const CHART_MARGIN = { top: 8, right: 16, left: 0, bottom: 8 } as const;
 
 export const CHART_AXIS_TICK = {
   fill: "hsl(var(--muted-foreground))",
-  fontSize: 13,
+  fontSize: 12,
   fontWeight: 500,
 } as const;
 

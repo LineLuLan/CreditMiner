@@ -81,8 +81,9 @@ test("published insights normalize percentages and retain cohort metadata", () =
 
 test("overview third signal and demographic headline follow wave 6A cohorts", () => {
   const personaInsight = sources.insights.find((row) => row.insightId === 4);
-  assert.equal(OVERVIEW_SIGNAL_IDS[2], "share-of-defaults-delayers");
-  assert.equal(insightFactId(personaInsight), OVERVIEW_SIGNAL_IDS[2]);
+  assert.equal(OVERVIEW_SIGNAL_IDS[1], "share-of-defaults-delayers");
+  assert.equal(insightFactId(personaInsight), OVERVIEW_SIGNAL_IDS[1]);
+  assert.ok(!OVERVIEW_SIGNAL_IDS.includes("late2-sep-default-rate"), "hero fact is not repeated in the priority row");
   const educationInsight = sources.insights.find((row) => row.insightId === 9);
   assert.equal(insightFactId(educationInsight), "default-rate-education-highschool");
   const fact = getFact(insightFactId(educationInsight), { ...sources, catalogue: sample("facts") });

@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center p-6">
+    <div className="flex items-center justify-center p-5">
       <Card className="w-full max-w-md shadow-sm">
         <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
           <span

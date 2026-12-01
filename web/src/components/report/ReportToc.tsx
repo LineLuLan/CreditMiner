@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-const SECTIONS = [
+export const WEB_SECTIONS = [
   ["section-1", "1 Introduction"],
   ["section-2", "2 Executive summary"],
   ["section-3", "3 Data understanding"],
@@ -18,16 +18,18 @@ const SECTIONS = [
   ["section-8", "8 Limitations and next steps"],
   ["section-9", "9 Conclusions"],
   ["references", "References"],
+  ["appendix-a", "Appendix A Model comparison"],
   ["appendix-b", "Appendix B Parameters"],
   ["appendix-c", "Appendix C Evidence notes"],
   ["appendix-d", "Appendix D Run commands"],
 ] as const;
 
 export function ReportToc() {
-  const [activeId, setActiveId] = useState<string>(SECTIONS[0][0]);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string>(WEB_SECTIONS[0][0]);
 
   useEffect(() => {
-    const sections = SECTIONS.flatMap(([id]) => {
+    const sections = WEB_SECTIONS.flatMap(([id]) => {
       const element = document.getElementById(id);
       return element ? [element] : [];
     });
@@ -61,12 +63,15 @@ export function ReportToc() {
   }, []);
 
   return (
-    <aside className="report-toc sticky top-20 hidden max-h-[calc(100dvh-6rem)] min-w-0 self-start overflow-y-auto rounded-lg border bg-card p-3 xl:block">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        Contents
-      </p>
-      <nav aria-label="Report contents" className="space-y-1 text-sm">
-        {SECTIONS.map(([id, label]) => (
+    <aside className="min-w-0 self-start rounded-lg bg-card p-4 text-card-foreground shadow-card print:hidden xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto">
+      <p className="mb-2 hidden text-xs font-semibold uppercase tracking-wider text-muted-foreground xl:block">Contents</p>
+      <button type="button" className="text-sm font-semibold xl:hidden" aria-controls="web-report-contents"
+        aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
+        Report contents
+      </button>
+      <nav id="web-report-contents" aria-label="Report contents"
+        className={cn("report-toc space-y-1 text-sm xl:block", !mobileOpen && "hidden")}>
+        {WEB_SECTIONS.map(([id, label]) => (
           <a
             key={id}
             href={`#${id}`}

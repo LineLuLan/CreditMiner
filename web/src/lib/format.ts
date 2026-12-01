@@ -1,5 +1,10 @@
 type NumericValue = number | null | undefined;
 
+/** Capitalize the first letter while preserving API acronyms, units and spacing. */
+export function sentenceCase(value: string): string {
+  return value.replace(/^(\s*)([a-z])/, (_, space: string, letter: string) => space + letter.toUpperCase());
+}
+
 /**
  * Intent: keep dashboard units, rounding, and missing values consistent.
  * Status: shared formatters cover currency, counts, ratios, and durations.
@@ -18,6 +23,25 @@ export function formatInt(value: NumericValue): string {
 }
 
 export const formatCount = formatInt;
+
+/** Currency belongs to the surrounding label; amounts retain integer rounding. */
+export function formatAmount(value: NumericValue): string {
+  return formatInt(value);
+}
+
+export function formatAmountShort(value: NumericValue): string {
+  if (!isFiniteNumber(value)) return "n/a";
+  if (Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(value) >= 1_000) return `${formatInt(value / 1_000)}k`;
+  return formatAmount(value);
+}
+
+/** Move API trait units to their label without reparsing or rounding their values. */
+export function formatAmountContext(value: string): string {
+  const match = value.match(/^([^:]+):\s*(.*NT\$.*)$/);
+  if (!match) return value;
+  return `${match[1].replace(/\s*\(NT\$\)/g, "")} (NT$): ${match[2].replaceAll("NT$", "")}`;
+}
 
 export function formatNt(value: NumericValue): string {
   return isFiniteNumber(value) ? `${value < 0 ? "-" : ""}NT$${formatInt(Math.abs(value))}` : "n/a";

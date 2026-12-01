@@ -43,6 +43,26 @@ function load(file) {
 }
 const render = (file, name, props) => renderToStaticMarkup(React.createElement(load(resolve(root, `components/report/${file}.tsx`))[name], props));
 
+test("selected-model badges retain primary chips and add an algorithm mark", () => {
+  const report = sample("mining-report");
+  report.classification.modelMetrics = [];
+  const html = render("InsightsAndAppendices", "Appendices", { report }).split('id="appendix-b"')[0];
+  const rows = [...html.matchAll(/<tr class="border-b last:border-0[^"]*">.*?<\/tr>/g)].map(([row]) => row);
+  assert.equal(rows.length, report.classification.evaluation.variants.length);
+  const { modelLabel } = load(resolve(root, "components/report/model-labels.ts"));
+  for (const variant of report.classification.evaluation.variants) {
+    const row = rows.find((item) => item.includes(modelLabel(variant.algo, variant.variant)));
+    assert.ok(row?.includes(`>${variant.predictMicrosPerRecord}</span>`));
+    const selected = report.classification.evaluation.bestVariant;
+    const isBest = variant.algo === selected.algo && variant.variant === selected.variant;
+    assert.equal(row.includes("font-bold"), isBest);
+    assert.equal(row.includes("</span>best</span>"), isBest);
+  }
+  assert.match(html, /Random forest \+ cost\u2011sensitive/);
+  assert.match(html, /bg-primary\/10 text-foreground ml-2[^>]*><span[^>]*background-color:hsl\(var\(--chart-2\)\)[^>]*><\/span>best</);
+  assert.doesNotMatch(html, /bg-success|text-success/);
+});
+
 test("raw delay statistics explain the data-driven clipped portfolio mean", () => {
   const report = sample("mining-report");
   const delay = report.methodology.featureEngineering.derivedFeatures.find((row) => row.name === "MAX_DELAY");
@@ -107,7 +127,18 @@ test("every screen TOC link has one visible target, while Appendix A remains pri
       assert.equal(await page.locator(href).count(), 1, `${href} must have exactly one target`);
       assert.ok(await page.locator(href).isVisible(), `${href} must be visible on screen`);
     }
-    assert.equal(await page.locator("#appendix-a").isVisible(), false);
+    const targets = await page.locator("main .report-section[id], main #section-5 h3.report-heading").evaluateAll((nodes) =>
+      nodes.map((node) => node.closest("[id]").id));
+    for (const nav of await page.getByRole("navigation", { name: "Report contents", includeHidden: true }).all()) {
+      assert.deepEqual(await nav.locator("a").evaluateAll((links) => links.map((link) => link.hash.slice(1))), targets);
+    }
+    assert.ok(await page.locator("#section-5").getByRole("link", { name: "See Appendix A" }).isVisible());
+    assert.equal(await page.locator("#appendix-a").isVisible(), true);
+    const team = page.locator('#section-1 [data-caption-id="paper-team"]');
+    assert.deepEqual(await team.locator("tbody tr").allTextContents(), [
+      "Tr\u1ea7n Nam AnhITDSIU23030Leader", "Nguy\u1ec5n \u0110\u1ee9c H\u1ea3iITDSIU23006Member",
+      "\u0110\u0103ng Minh Ph\u00e1tITDSIU23017Member", "T\u0103ng Nghi\u1ec7p Tu\u1ea5n[Student ID]Member",
+    ]);
     await page.emulateMedia({ media: "print" });
     assert.equal(await page.locator("#appendix-a").isVisible(), true);
   } finally {
@@ -150,16 +181,54 @@ test("summary prefers API rule totals and keeps legacy summaries usable", () => 
   };
   const html = render("ExecutiveSummary", "ExecutiveSummary", { report });
   assert.match(html, /58 rules in 20 families/);
-  assert.match(html, /3\.33x/);
+  assert.match(html, /3\.3x base/);
+  assert.match(html, /viewBox="0 0 56 56"/);
+  assert.match(html, /text-\[11px\] font-bold tabular-nums/);
   assert.match(html, />\d+\.\d%<\/span>/);
   const rules = render("RulesAndAnomalySections", "RulesSection", { report });
   assert.match(rules, /37 default rules and 21 non-default rules/);
+  assert.match(rules, /lift ceiling\s+is 1\.3x base/);
   assert.equal(report.summary.defaultRuleCount + report.summary.nonDefaultRuleCount, report.summary.ruleCount);
   assert.equal(report.summary.defaultFamilyCount + report.summary.nonDefaultFamilyCount, report.summary.familyCount);
   delete report.summary;
   const legacy = render("ExecutiveSummary", "ExecutiveSummary", { report });
   assert.ok(legacy.includes(`${report.rules.totalRules} rules`));
-  assert.ok(legacy.includes(`${report.rules.maxLift.toFixed(2)}x`));
+  assert.ok(legacy.includes(`${report.rules.maxLift.toFixed(1)}x base`));
+});
+
+test("score ring text clears the stroke at desktop and mobile widths", async () => {
+  const markup = render("ExecutiveSummary", "ExecutiveSummary", { report: sample("mining-report") });
+  const config = require("tailwindcss/loadConfig")(resolve(root, "../tailwind.config.ts"));
+  config.content = [{ raw: markup, extension: "html" }];
+  const css = (await require("postcss")([require("tailwindcss")(config)]).process(
+    readFileSync(resolve(root, "app/globals.css"), "utf8"), { from: undefined },
+  )).css;
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    for (const width of [400, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.setContent(`<style>${css}</style>${markup}`);
+      const gaps = await page.locator('[aria-label^="F1 "], [aria-label^="ROC-AUC "]').evaluateAll((nodes) => nodes.map((node) => {
+        const svg = node.querySelector("svg");
+        const value = node.querySelector("span");
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const text = range.getBoundingClientRect();
+        const bounds = svg.getBoundingClientRect();
+        const scale = bounds.width / 56;
+        const centerX = bounds.left + bounds.width / 2;
+        const centerY = bounds.top + bounds.height / 2;
+        const corners = [[text.left, text.top], [text.left, text.bottom], [text.right, text.top], [text.right, text.bottom]];
+        const farthest = Math.max(...corners.map(([x, y]) => Math.hypot(x - centerX, y - centerY)));
+        return (22 - 4 / 2) * scale - farthest;
+      }));
+      assert.equal(gaps.length, 2);
+      assert.ok(gaps.every((gap) => gap >= 2), `${width}px ring clearance: ${gaps.join(", ")}`);
+    }
+  } finally {
+    await browser.close();
+  }
 });
 
 test("report rule tables distinguish exact cohort and outcome counts, including missing and zero counts", () => {
@@ -209,7 +278,8 @@ test("personas use clipped delay months and percent trend with canonical labels"
   const cluster = { ...sample("clusters")[1], longestDelayMonths: 0 };
   const html = renderToStaticMarkup(React.createElement(ClusterCard, { cluster, defaultRate: cluster.defaultRate }));
   assert.doesNotMatch(html, />C[0-3]</);
-  assert.match(html, /hsl\(var\(--primary\)\)/);
+  assert.doesNotMatch(html, /border-t-4|border-top-color/);
+  assert.match(html, /rounded-control bg-muted\/40/);
   assert.equal(formatCentroid("BILL_TREND", -.01), "-1.0%");
   assert.equal(formatCentroid("MAX_DELAY", 0), "0.0 months");
   const hook = mocks["@/hooks/useClusters"].useClusters;
@@ -255,6 +325,11 @@ test("paper comparison and runtime tables fit print, and disclosures restore aft
   try {
     const page = await browser.newPage({ viewport: { width: 760, height: 1000 } });
     await page.setContent(`<style>${css}</style>${markup}`);
+    const headings = await page.locator("article h2, article h3.report-heading").evaluateAll((nodes) =>
+      nodes.filter((node) => node.tagName === "H2" || /^5[.]/.test(node.textContent))
+        .map((node) => [node.closest("[id]").id, node.textContent]));
+    const links = page.getByRole("navigation", { name: "Paper contents" }).locator("a");
+    assert.deepEqual(await links.evaluateAll((nodes) => nodes.map((node) => [node.hash.slice(1), node.textContent])), headings);
     await page.evaluate(`(${effects[0].toString()})()`);
     const before = await page.locator("details").evaluateAll((nodes) => nodes.map((node) => node.open));
     await page.evaluate(() => dispatchEvent(new Event("beforeprint")));

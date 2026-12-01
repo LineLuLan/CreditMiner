@@ -4,13 +4,22 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 210 20% 97%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
     --primary: 221.2 83.2% 53.3%;
+    --primary-hover: 221 83% 40%;
+    /* Wave 8: chart tints keep the approved hue with >=3:1 card contrast. */
+    --primary-300: 221 85% 62%;
+    --primary-200: 221 90% 65%;
+    --primary-100: 221 95% 94%;
+    --danger-300: 0 72% 62%;
+    --hero-primary: 221.2 83.2% 53.3%;
+    --hero-navy: 222 47% 20%;
+    --hero-foreground: 0 0% 100%;
     --primary-foreground: 210 40% 98%;
     --secondary: 214 32% 92.5%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -21,7 +30,7 @@
     --danger: 0 72% 50%;
     --danger-foreground: 0 0% 100%;
     --chart-neutral: 215 16% 57%;
-    --chart-neutral-2: 215 16% 70%;
+    --chart-neutral-2: 215 16% 57.5%;
     --chart-baseline: var(--foreground) / 0.6;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
@@ -31,25 +40,30 @@
     --warning-foreground: 30 80% 12%;
     --info: 199 89% 48%;
     --info-foreground: 200 95% 96%;
-    --border: 214 26% 84%;
-    --input: 214 26% 84%;
+    --border: 214 24% 88%;
+    --input: 214 24% 88%;
     --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --radius: 0.875rem;
+    --radius-control: 0.625rem;
     --chart-1: 221 83% 53%;
-    --chart-2: 160 84% 39%;
-    --chart-3: 25 95% 53%;
-    --chart-4: 271 81% 56%;
-    --chart-5: 199 89% 48%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 262 52% 55%;
+    --chart-4: 38 92% 40%;
+    --chart-5: 215 16% 45%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 222 47% 7%;
     --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --card: 222 40% 10%;
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
     --primary: 217.2 91.2% 59.8%;
+    --primary-300: 221 70% 56%;
+    --primary-200: 221 50% 52%;
+    --primary-100: 221 40% 20%;
+    --danger-300: 0 78% 70%;
     --primary-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
@@ -59,7 +73,7 @@
     --accent-foreground: 192 80% 88%;
     --danger: 0 84% 62%;
     --danger-foreground: 222.2 84% 4.9%;
-    --chart-neutral: 215 15% 40%;
+    --chart-neutral: 215 15% 46%;
     --chart-neutral-2: 215 15% 55%;
     --chart-baseline: var(--foreground) / 0.6;
     --destructive: 0 62.8% 30.6%;
@@ -70,14 +84,14 @@
     --warning-foreground: 30 80% 10%;
     --info: 199 85% 60%;
     --info-foreground: 200 95% 12%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --border: 220 20% 20%;
+    --input: 220 20% 20%;
     --ring: 224.3 76.3% 48%;
     --chart-1: 217 91% 60%;
-    --chart-2: 160 70% 50%;
-    --chart-3: 25 95% 60%;
-    --chart-4: 271 81% 68%;
-    --chart-5: 199 85% 60%;
+    --chart-2: 173 55% 55%;
+    --chart-3: 262 60% 70%;
+    --chart-4: 38 90% 60%;
+    --chart-5: 215 16% 65%;
   }
 }
 
@@ -99,6 +113,27 @@
 }
 
 @layer components {
+
+  .kpi-value {
+    @apply font-semibold tracking-tight;
+    font-size: 2rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-title {
+    @apply font-semibold;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .table-head {
+    @apply font-medium uppercase text-muted-foreground;
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+  }
+  .kpi-hero {
+    background: linear-gradient(120deg, hsl(var(--hero-primary)), hsl(var(--hero-navy)));
+    color: hsl(var(--hero-foreground));
+  }
 
   .h1 {
     @apply text-4xl font-bold tracking-tight md:text-5xl;
@@ -130,6 +165,16 @@
 }
 
 @layer utilities {
+  /* The card color token also generates shadow-card; retain the soft shadow definition. */
+  .shadow-card:not(.shadow-none) {
+    --tw-shadow: theme("boxShadow.card");
+  }
+
+  /* R9-SPACE: the heading-to-content gap is tighter than the section stack. */
+  .space-y-5 > .page-header + :not([hidden]) {
+    margin-top: 1rem;
+  }
+
   /** Thin, theme-aware scrollbar for scrollable panels. */
   .scrollbar-thin {
     scrollbar-width: thin;

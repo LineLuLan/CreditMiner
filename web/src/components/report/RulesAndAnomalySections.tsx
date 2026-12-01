@@ -4,9 +4,10 @@ import { Fragment } from "react";
 import { useRuleFamilies } from "@/hooks/useRules";
 import { rankRuleFamilies, RuleFootnote, upliftText } from "@/components/rules/RuleEvidence";
 import type { RuleFamily } from "@/lib/schemas";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { shortRuleName } from "@/lib/rules-format";
 import { formatInt, formatPct } from "@/lib/utils";
+import { formatMultiplier } from "@/lib/format";
 import type { MiningReport, Rule } from "@/types/api.types";
 import { ReportDetails, ReportTable, Takeaway } from "./ReportPrimitives";
 
@@ -62,7 +63,7 @@ export function RulesSection({
         </p>
         <p className="mt-2">
           Non-default has a {formatPct(1 - report.dataset.defaultRate)} base rate. Its lift ceiling
-          is {ceiling.toFixed(2)}.
+          is {formatMultiplier(ceiling)}.
         </p>
       </ReportDetails>
     </div>
@@ -78,7 +79,7 @@ export function AnomalySection({ report }: { report: MiningReport }) {
         <h4 className="report-heading text-lg font-semibold">Anomaly detection</h4>
       </div>
       <Takeaway>Combined checks isolate unusual clients for review.</Takeaway>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <AnomalyMetric
           label="Clients with any flagged column"
           value={report.anomalies.phase2OutlierCount}
@@ -104,10 +105,10 @@ export function AnomalySection({ report }: { report: MiningReport }) {
           <table className="w-full min-w-[640px] text-xs">
             <thead>
               <tr className="border-b bg-muted/30">
-                <th className="p-3 text-left">Client</th>
-                <th className="p-3 text-left">Reason</th>
-                <th className="p-3 text-right">Centroid distance</th>
-                <th className="p-3 text-right">Persona</th>
+                <th className="table-head p-3 text-left">Client</th>
+                <th className="table-head p-3 text-left">Reason</th>
+                <th className="table-head p-3 text-right">Centroid distance</th>
+                <th className="table-head p-3 text-right">Persona</th>
               </tr>
             </thead>
             <tbody>
@@ -143,14 +144,14 @@ export function AnomalySection({ report }: { report: MiningReport }) {
 
 function AnomalyMetric({ label, value }: { label: string; value?: number | null }) {
   return (
-    <Card className="break-inside-avoid">
+    <div className="break-inside-avoid rounded-control bg-muted/40">
       <CardContent className="p-4">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="mt-1 text-lg font-semibold tabular-nums">
           {value == null ? "n/a" : formatInt(value)}
         </p>
       </CardContent>
-    </Card>
+    </div>
   );
 }
 
@@ -163,12 +164,12 @@ export function FamilyRulesTable({ families, outcome = "default" }: { families: 
     <table className="w-full min-w-[640px] text-xs">
       <thead>
         <tr className="border-b bg-muted/30">
-          <th className="p-3 text-left">Condition</th>
-          <th className="p-3 text-right">Confidence</th>
-          <th className="p-3 text-right">Lift</th>
-          <th className="p-3 text-right">Clients</th>
-          <th className="p-3 text-right">{outcome === "default" ? "Defaults" : "Non-defaults"}</th>
-          <th className="p-3 text-right">vs family</th>
+          <th className="table-head p-3 text-left">Condition</th>
+          <th className="table-head p-3 text-right">Confidence</th>
+          <th className="table-head p-3 text-right">Lift</th>
+          <th className="table-head p-3 text-right">Clients</th>
+          <th className="table-head p-3 text-right">{outcome === "default" ? "Defaults" : "Non-defaults"}</th>
+          <th className="table-head p-3 text-right">vs family</th>
         </tr>
       </thead>
       <tbody>

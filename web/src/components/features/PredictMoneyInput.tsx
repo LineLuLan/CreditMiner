@@ -26,9 +26,8 @@ export function PredictMoneyInput({ value, onValueChange, allowNegative = false,
   }, [value, allowNegative]);
   return (
     <div className="relative min-w-0">
-      <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">NT$</span>
-      <Input id={id} type="text" inputMode={allowNegative ? "text" : "decimal"} value={text}
-        className="min-w-0 pl-11 tabular-nums"
+      <Input id={id} type="text" inputMode="numeric" value={text}
+        className="min-w-0 tabular-nums"
         onChange={(event) => {
           const input = event.currentTarget;
           const next = moneyEdit(input.value, allowNegative);

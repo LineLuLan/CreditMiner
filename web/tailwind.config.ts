@@ -15,6 +15,11 @@ const config: Config = {
         sans: ["var(--font-sans)", ...defaultTheme.fontFamily.sans],
       },
       colors: {
+        "primary-100": "hsl(var(--primary-100))",
+        "primary-200": "hsl(var(--primary-200))",
+        "primary-300": "hsl(var(--primary-300))",
+        "danger-300": "hsl(var(--danger-300))",
+        "hero-foreground": "hsl(var(--hero-foreground))",
         "chart-1": "hsl(var(--chart-1))",
         "chart-2": "hsl(var(--chart-2))",
         "chart-3": "hsl(var(--chart-3))",
@@ -75,8 +80,9 @@ const config: Config = {
       },
       borderRadius: {
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "var(--radius-control)",
+        sm: "var(--radius-control)",
+        control: "var(--radius-control)",
       },
       boxShadow: {
         card: "0 1px 2px 0 hsl(var(--foreground) / 0.04), 0 1px 3px 0 hsl(var(--foreground) / 0.06)",

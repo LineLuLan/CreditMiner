@@ -4,6 +4,8 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  LabelList,
   Legend,
   ResponsiveContainer,
   Tooltip,
@@ -11,7 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import {
-  CHART_AXIS_TICK,
+  CHART_AXIS_TICK, CHART_GRID_PROPS, HORIZONTAL_BAR_RADIUS, valueLabelContent,
   CHART_SEMANTIC,
   CHART_LEGEND_STYLE,
   CHART_TOOLTIP_PROPS,
@@ -37,9 +39,9 @@ export function SequenceSupportChart({ patterns }: { patterns: SequencePattern[]
         <BarChart
           data={data}
           layout="vertical"
-          margin={{ top: 8, right: 24, bottom: 12, left: 12 }}
+          margin={{ top: 8, right: 64, bottom: 12, left: 12 }}
         >
-          <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+          <CartesianGrid {...CHART_GRID_PROPS} />
           <XAxis
             type="number"
             domain={[0, "dataMax"]}
@@ -58,20 +60,14 @@ export function SequenceSupportChart({ patterns }: { patterns: SequencePattern[]
             formatter={(value: number, name: string) => [formatPct(value), name]}
           />
           <Legend wrapperStyle={CHART_LEGEND_STYLE} />
-          <Bar
-            dataKey="supportDefault"
-            name="Default support"
-            fill={CHART_SEMANTIC.danger}
-            radius={[0, 3, 3, 0]}
-            isAnimationActive={false}
-          />
-          <Bar
-            dataKey="supportNonDefault"
-            name="Non-default support"
-            fill={CHART_SEMANTIC.neutral}
-            radius={[0, 3, 3, 0]}
-            isAnimationActive={false}
-          />
+          {(["supportDefault", "supportNonDefault"] as const).map((key) => {
+            const color = key === "supportDefault" ? CHART_SEMANTIC.danger : CHART_SEMANTIC.neutral;
+            return <Bar key={key} dataKey={key} name={key === "supportDefault" ? "Default support" : "Non-default support"}
+              fill={color} radius={HORIZONTAL_BAR_RADIUS} isAnimationActive={false}>
+              {data.map((_, index) => <Cell key={index} fill={color} />)}
+              {data.length * 2 <= 12 ? <LabelList dataKey={key} content={valueLabelContent({ horizontal: true, formatter: (value) => formatPct(value, 1) })} /> : null}
+            </Bar>;
+          })}
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -5,11 +5,10 @@ import { useFacts } from "@/hooks/useFacts";
 import { usePcaMeta } from "@/hooks/useEda";
 import { ElbowChart } from "@/components/charts/ElbowChart";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDecimal, formatInt, formatPct, formatMultiplier, formatDelayMonths, formatNt } from "@/lib/format";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatDecimal, formatInt, formatPct, formatMultiplier, formatDelayMonths, formatAmount, formatAmountContext } from "@/lib/format";
 import { featureLabel, formatPersonaTrait } from "@/lib/constants";
 import { sortPersonas, personaMultiplier, lowestRiskPersonaId } from "@/components/clusters/clusters-view";
-import { personaIdentityColor } from "@/lib/chart-theme";
 import type { Cluster, MiningReport } from "@/types/api.types";
 import { ReportDetails, ReportFigure, ReportTable, Takeaway } from "./ReportPrimitives";
 
@@ -47,7 +46,7 @@ export function ClusteringSection({ report }: { report: MiningReport }) {
       {pcaMeta?.explainedVarianceOfTotal?.length ? <p className="text-sm text-muted-foreground">
         PC1 and PC2 explain {formatPct(pcaMeta.explainedVarianceOfTotal.slice(0, 2).reduce((sum, value) => sum + value, 0))} of the variance of the {featureNames.length} features.
       </p> : null}
-      <div className="report-chart-grid grid gap-5 xl:grid-cols-2">
+      <div className="report-chart-grid grid gap-4 xl:grid-cols-2">
         <ReportFigure
           id="elbow-wcss"
           caption={`WCSS across candidate k values; the selected k=${chosenK} is marked.`}
@@ -61,7 +60,7 @@ export function ClusteringSection({ report }: { report: MiningReport }) {
           <ElbowChart data={scores} bestK={chosenK} metric="silhouette" />
         </ReportFigure>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-4 md:grid-cols-2">
         {clusters.map((cluster) => (
           <ClusterCard key={cluster.clusterId} cluster={cluster}
             lowest={cluster.clusterId === lowestId} baselineRate={report.dataset.defaultRate}
@@ -79,9 +78,9 @@ export function ClusteringSection({ report }: { report: MiningReport }) {
           <table className="w-full min-w-[720px] text-xs">
             <thead>
               <tr className="border-b bg-muted/30">
-                <th className="p-3 text-left">Feature</th>
+                <th className="table-head p-3 text-left">Feature</th>
                 {clusters.map((cluster) => (
-                  <th key={cluster.clusterId} className="p-3 text-right">
+                  <th key={cluster.clusterId} className="table-head p-3 text-right">
                     <span
                       className="block max-w-40 whitespace-normal font-normal text-muted-foreground"
                       title={cluster.displayName ?? cluster.personaName}
@@ -124,9 +123,8 @@ export function ClusterCard({ cluster, defaultRate, clientShare, defaultShare, b
   cluster: Cluster; defaultRate: number; clientShare?: number | null; defaultShare?: number | null;
 }) {
   const multiplier = personaMultiplier(cluster, baselineRate);
-  const color = personaIdentityColor(cluster.displayName ?? cluster.personaName, multiplier);
   return (
-    <Card className="min-w-0 break-inside-avoid border-t-4" style={{ borderTopColor: color }}>
+    <div className="min-w-0 break-inside-avoid rounded-control bg-muted/40">
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -142,11 +140,11 @@ export function ClusterCard({ cluster, defaultRate, clientShare, defaultShare, b
         <div className="flex flex-wrap gap-2">
           {(cluster.traits?.length ? cluster.traits.slice(0, 3) : descriptionChips(cluster.description)).map((chip) => (
             <Badge key={chip} variant="outline" className="max-w-full whitespace-normal break-words">
-              {formatPersonaTrait(chip)}
+              {formatAmountContext(formatPersonaTrait(chip))}
             </Badge>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-4">
           <div className="rounded-md bg-muted/30 p-2">
             <p className="text-[11px] text-muted-foreground">Share of clients</p>
             <p className="font-semibold tabular-nums">{clientShare == null ? "n/a" : formatPct(clientShare)}</p>
@@ -161,7 +159,7 @@ export function ClusterCard({ cluster, defaultRate, clientShare, defaultShare, b
           </div>
         </div>
       </CardContent>
-    </Card>
+    </div>
   );
 }
 
@@ -178,7 +176,7 @@ function descriptionChips(description: string): string[] {
 }
 
 export function centroidLabel(feature: string): string {
-  return featureLabel(feature);
+  return `${featureLabel(feature)}${feature === "LIMIT_BAL" ? " (NT$)" : ""}`;
 }
 
 export function formatCentroid(feature: string, value: number | undefined): string {
@@ -186,7 +184,7 @@ export function formatCentroid(feature: string, value: number | undefined): stri
   if (["UTILIZATION_1", "AVG_UTILIZATION", "PAY_RATIO", "BILL_TREND"].includes(feature)) {
     return formatPct(value);
   }
-  if (feature === "LIMIT_BAL") return formatNt(value);
+  if (feature === "LIMIT_BAL") return formatAmount(value);
   if (feature === "AGE") return `${formatInt(value)} years`;
   if (["MONTHS_DELAYED", "MAX_DELAY"].includes(feature)) return formatDelayMonths(value);
   return value.toFixed(3);
