@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1400" height="590" viewBox="0 0 1400 590" font-family="Inter, Segoe UI, Arial, sans-serif">
+<title>Cluster fitting and the published anomaly rule</title>
+<rect width="1400" height="590" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#6B7280"/></marker></defs>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="700" y="31.30" font-weight="700">Cluster fitting and the published anomaly rule</tspan></text>
+<polyline class="edge" points="195,165 224,165" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="462,165 491,165" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="746,165 775,165" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1007,165 1043,165" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="343,112 343,63 1386,63 1386,335 1373,335" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="625" y="47" width="158" height="32" rx="5" fill="white"/>
+<text text-anchor="middle" font-size="14" fill="#6B7280"><tspan x="704" y="67.76">Normalized clients</tspan></text>
+<polyline class="edge" points="1208,252 1208,295" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="891,218 891,295" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="891,375 891,411 864,411 864,450" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="714,493.5 653,493.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="354,493.5 418,493.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="535.5,450 535.5,375" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<g class="node" id="input"><rect x="24" y="112" width="171" height="106" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="109.5" y="170.44" font-weight="700">Enriched relation</tspan></text>
+</g>
+<g class="node" id="subset"><rect x="224" y="112" width="238" height="106" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="343" y="149.64" font-weight="700">Numeric subset</tspan><tspan x="343" y="170.44">Min-max normalized</tspan><tspan x="343" y="191.24">Outcome excluded</tspan></text>
+</g>
+<g class="node" id="sweep"><rect x="491" y="112" width="255" height="106" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="618.5" y="149.64" font-weight="700">k = 2, 3, 4, 5, 6, 7, 8</tspan><tspan x="618.5" y="170.44">WCSS and silhouette</tspan><tspan x="618.5" y="191.24">Random start, seed 42</tspan></text>
+</g>
+<g class="node" id="fit"><rect x="775" y="112" width="232" height="106" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="891" y="149.64" font-weight="700">SimpleKMeans: k = 4</tspan><tspan x="891" y="170.44">Euclidean distance</tspan><tspan x="891" y="191.24">K-means++, seed 7</tspan></text>
+</g>
+<g class="node" id="personas"><rect x="1043" y="78" width="330" height="174" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1208" y="128.84" font-weight="700">Centroids and personas</tspan><tspan x="1208" y="149.64">Persistent delayers</tspan><tspan x="1208" y="170.44">Transactors</tspan><tspan x="1208" y="191.24">Occasional delayers</tspan><tspan x="1208" y="212.04">Revolvers, never late</tspan></text>
+</g>
+<g class="node" id="pca"><rect x="1043" y="295" width="330" height="80" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1208" y="330.04" font-weight="700">PCA: 2-D projection</tspan><tspan x="1208" y="350.84">Clients by assigned cluster</tspan></text>
+</g>
+<g class="node" id="distance"><rect x="741" y="295" width="300" height="80" rx="9" fill="#FFF8EF" stroke="#D68A1C" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="891" y="340.44" font-weight="700">Distance r_i to own centroid</tspan></text>
+</g>
+<g class="node" id="strong"><rect x="714" y="450" width="300" height="87" rx="9" fill="#FFF8EF" stroke="#D68A1C" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="864" y="478.14" font-weight="700">Strong-distance flag</tspan><tspan x="864" y="498.94">r_i &gt; mu + 2 sigma</tspan><tspan x="864" y="519.74">Cutoff: 0.4531</tspan></text>
+</g>
+<g class="node" id="marginal"><rect x="44" y="450" width="310" height="87" rx="9" fill="#FFF8EF" stroke="#D68A1C" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="199" y="488.54" font-weight="700">Phase 2: IQR outlier IDs</tspan><tspan x="199" y="509.34">phase2_outliers.json</tspan></text>
+</g>
+<g class="node" id="and"><rect x="418" y="450" width="235" height="87" rx="9" fill="#FFF8EF" stroke="#D68A1C" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="535.5" y="488.54" font-weight="700">AND</tspan><tspan x="535.5" y="509.34">Both conditions hold</tspan></text>
+</g>
+<g class="node" id="published"><rect x="418" y="295" width="235" height="80" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="535.5" y="330.04" font-weight="700">Published anomalies</tspan><tspan x="535.5" y="350.84">749 clients (2.5%)</tspan></text>
+</g>
+</svg>

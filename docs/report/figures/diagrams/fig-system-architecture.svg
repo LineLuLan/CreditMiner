@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1400" height="803" viewBox="0 0 1400 803" font-family="Inter, Segoe UI, Arial, sans-serif">
+<title>CreditMiner system architecture</title>
+<rect width="1400" height="803" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#6B7280"/></marker></defs>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="700" y="31.30" font-weight="700">CreditMiner system architecture</tspan></text>
+<rect x="14" y="55" width="259" height="728" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="143.5" y="82.80" font-weight="700">Offline mining</tspan></text>
+<rect x="303" y="55" width="277" height="728" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="441.5" y="82.80" font-weight="700">Artifact store</tspan></text>
+<rect x="605" y="55" width="473" height="728" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="841.5" y="82.80" font-weight="700">API service</tspan></text>
+<rect x="1112" y="55" width="273" height="728" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="1248.5" y="82.80" font-weight="700">Web dashboard</tspan></text>
+<polyline class="edge" points="143.5,221 143.5,280" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="258,556 305,556 305,380 442,380 442,348" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="258,369 287,369 287,293 319,293" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="258,369 287,369 287,485 319,485" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="565,293 583,293 583,96 845.5,96 845.5,113" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="565,485 596,485 596,146 637,146" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="845.5,179 845.5,223" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1054,413 1135,413" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1047" y="375" width="95" height="32" rx="5" fill="white"/>
+<text text-anchor="middle" font-size="14" fill="#6B7280"><tspan x="1094.5" y="395.76">typed JSON</tspan></text>
+<polyline class="edge" points="1252,452 1252,503" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="845.5,603 845.5,636 730,636 730,675" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="845.5,603 845.5,636 962.5,636 962.5,675" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<g class="node" id="mining"><rect x="29" y="117" width="229" height="104" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="143.5" y="153.64" font-weight="700">Java 17</tspan><tspan x="143.5" y="174.44">Weka 3.8.6</tspan><tspan x="143.5" y="195.24">Offline mining</tspan></text>
+</g>
+<g class="node" id="programs"><rect x="29" y="280" width="229" height="178" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="143.5" y="343.24" font-weight="700">TrainPipeline</tspan><tspan x="143.5" y="364.04">Phases 1, 2, 3, 5,</tspan><tspan x="143.5" y="384.84">6, 7 and 9</tspan><tspan x="143.5" y="405.64">Phase10Pipeline</tspan></text>
+</g>
+<g class="node" id="cli"><rect x="29" y="525" width="229" height="62" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="143.5" y="561.44" font-weight="700">CreditMiner CLI</tspan></text>
+</g>
+<g class="node" id="data"><rect x="319" y="238" width="246" height="110" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="442" y="288.04" font-weight="700">backend/data/processed</tspan><tspan x="442" y="308.84">ARFF, JSON, CSV</tspan></text>
+</g>
+<g class="node" id="models"><rect x="319" y="430" width="246" height="110" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="442" y="469.64" font-weight="700">backend/models</tspan><tspan x="442" y="490.44">Serialized models</tspan><tspan x="442" y="511.24">best.json</tspan></text>
+</g>
+<g class="node" id="service"><rect x="637" y="113" width="417" height="66" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="845.5" y="141.04" font-weight="700">Spring Boot 3.2.5</tspan><tspan x="845.5" y="161.84">Artifact access and inference</tspan></text>
+</g>
+<g class="node" id="routes"><rect x="637" y="223" width="417" height="380" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="845.5" y="252.04" font-weight="700">Controllers under /api</tspan><tspan x="845.5" y="272.84">OverviewController: /overview</tspan><tspan x="845.5" y="293.64">EdaController</tspan><tspan x="845.5" y="314.44">/eda/describe, /eda/distribution</tspan><tspan x="845.5" y="335.24">/eda/correlation, /eda/default-by</tspan><tspan x="845.5" y="356.04">/eda/pca-2d, /eda/pca-2d/meta</tspan><tspan x="845.5" y="376.84">ClusterController</tspan><tspan x="845.5" y="397.64">/clusters, /clusters/{id}/customers</tspan><tspan x="845.5" y="418.44">CustomerController</tspan><tspan x="845.5" y="439.24">/customers, /customers/{id}</tspan><tspan x="845.5" y="460.04">RuleController: /rules, /rules/families</tspan><tspan x="845.5" y="480.84">FactController: /facts</tspan><tspan x="845.5" y="501.64">InsightController</tspan><tspan x="845.5" y="522.44">/insights, /insights/visuals, /anomalies</tspan><tspan x="845.5" y="543.24">PredictController: /predict</tspan><tspan x="845.5" y="564.04">MiningReportController: /mining-report</tspan><tspan x="845.5" y="584.84">SequenceController: /sequences</tspan></text>
+</g>
+<g class="node" id="h2"><rect x="615" y="675" width="230" height="90" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="730" y="715.04" font-weight="700">H2 in-memory demo</tspan><tspan x="730" y="735.84">DemoDataInitializer</tspan></text>
+</g>
+<g class="node" id="pg"><rect x="858" y="675" width="209" height="90" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="962.5" y="715.04" font-weight="700">PostgreSQL</tspan><tspan x="962.5" y="735.84">Dev and production</tspan></text>
+</g>
+<g class="node" id="web"><rect x="1135" y="374" width="234" height="78" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1252" y="408.04" font-weight="700">Next.js 14.2.18</tspan><tspan x="1252" y="428.84">Dashboard</tspan></text>
+</g>
+<g class="node" id="pages"><rect x="1135" y="503" width="234" height="198" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1252" y="545.04" font-weight="700">Page routes</tspan><tspan x="1252" y="565.84">/  /eda  /clusters</tspan><tspan x="1252" y="586.64">/customers  /rules</tspan><tspan x="1252" y="607.44">/insights  /predict</tspan><tspan x="1252" y="628.24">/pipeline  /sequences</tspan><tspan x="1252" y="649.04">/mining-report</tspan><tspan x="1252" y="669.84">/report/paper</tspan></text>
+</g>
+</svg>

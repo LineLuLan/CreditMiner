@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1400" height="817" viewBox="0 0 1400 817" font-family="Inter, Segoe UI, Arial, sans-serif">
+<title>Weka classes and their project call sites</title>
+<rect width="1400" height="817" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#6B7280"/></marker></defs>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="700" y="31.30" font-weight="700">Weka classes and their project call sites</tspan></text>
+<rect x="17" y="55" width="292" height="740" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="163" y="82.80" font-weight="700">Preprocess</tspan></text>
+<rect x="313" y="55" width="482" height="740" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="554" y="82.80" font-weight="700">Classify</tspan></text>
+<rect x="800" y="55" width="289" height="740" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="944.5" y="82.80" font-weight="700">Cluster</tspan></text>
+<rect x="1093" y="55" width="292" height="740" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="1239" y="82.80" font-weight="700">Associate</tspan></text>
+<polyline class="edge" points="163,182 163,192" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="163,268 163,278" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="163,354 163,364" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="163,698 163,708" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="437,182 437,192" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="437,612 437,622" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="673.5,526 673.5,536" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="944,182 944,192" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="944,411 944,401" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1237,331 1239,321" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<g class="node" id="p0"><rect x="30" y="106" width="266" height="76" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="163" y="139.04" font-weight="700">CSVLoader</tspan><tspan x="163" y="159.84">DataLoader.java:39</tspan></text>
+</g>
+<g class="node" id="p1"><rect x="30" y="192" width="266" height="76" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="163" y="225.04" font-weight="700">Attribute / Instances</tspan><tspan x="163" y="245.84">DataLoader.java:83,95</tspan></text>
+</g>
+<g class="node" id="p2"><rect x="30" y="278" width="266" height="76" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="163" y="311.04" font-weight="700">DenseInstance</tspan><tspan x="163" y="331.84">DataLoader.java:136</tspan></text>
+</g>
+<g class="node" id="p3"><rect x="30" y="364" width="266" height="76" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="163" y="397.04" font-weight="700">ArffSaver</tspan><tspan x="163" y="417.84">DataLoader.java:67</tspan></text>
+</g>
+<g class="node" id="p4"><rect x="30" y="450" width="266" height="76" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="163" y="483.04" font-weight="700">ReplaceMissingValues</tspan><tspan x="163" y="503.84">Preprocessor.java:60</tspan></text>
+</g>
+<g class="node" id="p5"><rect x="30" y="536" width="266" height="76" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="163" y="558.64" font-weight="700">Add</tspan><tspan x="163" y="579.44">FeatureEngineer.java:128</tspan><tspan x="163" y="600.24">FeatureEngineer.java:145</tspan></text>
+</g>
+<g class="node" id="p6"><rect x="30" y="622" width="266" height="76" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="163" y="644.64" font-weight="700">Remove</tspan><tspan x="163" y="665.44">Phase5Pipeline.java:300</tspan><tspan x="163" y="686.24">Phase6Pipeline.java:200</tspan></text>
+</g>
+<g class="node" id="p7"><rect x="30" y="708" width="266" height="76" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="163" y="741.04" font-weight="700">Normalize</tspan><tspan x="163" y="761.84">Phase6Pipeline.java:94</tspan></text>
+</g>
+<g class="node" id="c0"><rect x="322" y="106" width="230" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="437" y="139.04" font-weight="700">FilteredClassifier</tspan><tspan x="437" y="159.84">ModelFactory.java:53</tspan></text>
+</g>
+<g class="node" id="c1"><rect x="322" y="192" width="230" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="437" y="225.04" font-weight="700">MultiFilter</tspan><tspan x="437" y="245.84">ModelFactory.java:58</tspan></text>
+</g>
+<g class="node" id="c2"><rect x="322" y="278" width="230" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="437" y="311.04" font-weight="700">SMOTE 1.0.3</tspan><tspan x="437" y="331.84">ModelFactory.java:43</tspan></text>
+</g>
+<g class="node" id="c3"><rect x="322" y="364" width="230" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="437" y="397.04" font-weight="700">Standardize</tspan><tspan x="437" y="417.84">ModelFactory.java:48</tspan></text>
+</g>
+<g class="node" id="c4"><rect x="322" y="450" width="230" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="437" y="483.04" font-weight="700">NominalToBinary</tspan><tspan x="437" y="503.84">ModelFactory.java:50</tspan></text>
+</g>
+<g class="node" id="c5"><rect x="322" y="536" width="230" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="437" y="569.04" font-weight="700">CostSensitiveClassifier</tspan><tspan x="437" y="589.84">ModelFactory.java:96</tspan></text>
+</g>
+<g class="node" id="c6"><rect x="322" y="622" width="230" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="437" y="655.04" font-weight="700">CostMatrix</tspan><tspan x="437" y="675.84">ModelFactory.java:99</tspan></text>
+</g>
+<g class="node" id="l0"><rect x="562" y="106" width="223" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="673.5" y="139.04" font-weight="700">J48</tspan><tspan x="673.5" y="159.84">ModelFactory.java:71</tspan></text>
+</g>
+<g class="node" id="l1"><rect x="562" y="192" width="223" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="673.5" y="225.04" font-weight="700">RandomForest</tspan><tspan x="673.5" y="245.84">ModelFactory.java:76</tspan></text>
+</g>
+<g class="node" id="l2"><rect x="562" y="278" width="223" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="673.5" y="311.04" font-weight="700">NaiveBayes</tspan><tspan x="673.5" y="331.84">ModelFactory.java:81</tspan></text>
+</g>
+<g class="node" id="l3"><rect x="562" y="364" width="223" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="673.5" y="397.04" font-weight="700">Logistic</tspan><tspan x="673.5" y="417.84">ModelFactory.java:82</tspan></text>
+</g>
+<g class="node" id="l4"><rect x="562" y="450" width="223" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="673.5" y="483.04" font-weight="700">Evaluation</tspan><tspan x="673.5" y="503.84">Phase5Pipeline.java:249</tspan></text>
+</g>
+<g class="node" id="l5"><rect x="562" y="536" width="223" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="673.5" y="569.04" font-weight="700">ThresholdCurve</tspan><tspan x="673.5" y="589.84">Phase5Pipeline.java:485</tspan></text>
+</g>
+<g class="node" id="l6"><rect x="562" y="622" width="223" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="673.5" y="655.04" font-weight="700">SerializationHelper</tspan><tspan x="673.5" y="675.84">Phase5Pipeline.java:142</tspan></text>
+</g>
+<g class="node" id="km"><rect x="810" y="106" width="268" height="76" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="944" y="139.04" font-weight="700">SimpleKMeans</tspan><tspan x="944" y="159.84">ClusteringService.java:54</tspan></text>
+</g>
+<g class="node" id="euclid"><rect x="810" y="192" width="268" height="76" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="944" y="225.04" font-weight="700">EuclideanDistance</tspan><tspan x="944" y="245.84">ClusteringService.java:61</tspan></text>
+</g>
+<g class="node" id="pca"><rect x="810" y="325" width="268" height="76" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="944" y="358.04" font-weight="700">PrincipalComponents</tspan><tspan x="944" y="378.84">Phase6Pipeline.java:230</tspan></text>
+</g>
+<g class="node" id="subclass"><rect x="810" y="411" width="268" height="76" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="944" y="444.04" font-weight="700">VariancePrincipalComponents</tspan><tspan x="944" y="464.84">Phase6Pipeline.java:208</tspan></text>
+</g>
+<g class="node" id="ap"><rect x="1103" y="106" width="268" height="76" rx="9" fill="#FFF8EF" stroke="#D68A1C" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1237" y="139.04" font-weight="700">Apriori</tspan><tspan x="1237" y="159.84">AssociationService.java:181</tspan></text>
+</g>
+<g class="node" id="gsp"><rect x="1098" y="245" width="282" height="76" rx="9" fill="#FFF8EF" stroke="#D68A1C" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1239" y="278.04" font-weight="700">GeneralizedSequentialPatterns</tspan><tspan x="1239" y="298.84">1.0.1 / GspRunner.java:14</tspan></text>
+</g>
+<g class="node" id="runner"><rect x="1103" y="331" width="268" height="76" rx="9" fill="#FFF8EF" stroke="#D68A1C" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1237" y="364.04" font-weight="700">GspRunner</tspan><tspan x="1237" y="384.84">SequenceMiner.java:19</tspan></text>
+</g>
+<text text-anchor="middle" font-size="14" fill="#6B7280"><tspan x="944" y="540.66">PCA uses the Preprocess filter</tspan><tspan x="944" y="558.86">on the cluster input matrix.</tspan></text>
+</svg>
