@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1400" height="727" viewBox="0 0 1400 727" font-family="Inter, Segoe UI, Arial, sans-serif">
+<title>Monthly itemsets, descriptive mining and fold-local prediction</title>
+<rect width="1400" height="727" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#6B7280"/></marker></defs>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="700" y="31.30" font-weight="700">Monthly itemsets, descriptive mining and fold-local prediction</tspan></text>
+<rect x="36" y="530" width="1328" height="176" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="700" y="557.80" font-weight="700">Sequence feature experiment: repeat inside each training fold</tspan></text>
+<polyline class="edge" points="234,130.5 253,130.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="461,130.5 480,130.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="688,130.5 707,130.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="915,130.5 934,130.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1142,130.5 1161,130.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1265,174 1265,221 1245,221 1245,260" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1120,302 1093,302 1093,241.5 1062,241.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1120,302 1093,302 1093,357.5 1062,357.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="812,241.5 781,241.5 781,302 754,302" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="812,357.5 781,357.5 781,302 754,302" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="558,302 499,302" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1370,302 1382,302 1382,516 245,516 245,594" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="413,639.5 469,639.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="715,639.5 771,639.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1008,639.5 1064,639.5" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<g class="node" id="month0"><rect x="26" y="87" width="208" height="87" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="130" y="115.14" font-weight="700">April</tspan><tspan x="130" y="135.94">Status: PAY_6</tspan><tspan x="130" y="156.74">Status only</tspan></text>
+</g>
+<g class="node" id="month1"><rect x="253" y="87" width="208" height="87" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="357" y="115.14" font-weight="700">May</tspan><tspan x="357" y="135.94">Status: PAY_5</tspan><tspan x="357" y="156.74">Payment / prior bill</tspan></text>
+</g>
+<g class="node" id="month2"><rect x="480" y="87" width="208" height="87" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="584" y="115.14" font-weight="700">June</tspan><tspan x="584" y="135.94">Status: PAY_4</tspan><tspan x="584" y="156.74">Payment / prior bill</tspan></text>
+</g>
+<g class="node" id="month3"><rect x="707" y="87" width="208" height="87" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="811" y="115.14" font-weight="700">July</tspan><tspan x="811" y="135.94">Status: PAY_3</tspan><tspan x="811" y="156.74">Payment / prior bill</tspan></text>
+</g>
+<g class="node" id="month4"><rect x="934" y="87" width="208" height="87" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1038" y="115.14" font-weight="700">August</tspan><tspan x="1038" y="135.94">Status: PAY_2</tspan><tspan x="1038" y="156.74">Payment / prior bill</tspan></text>
+</g>
+<g class="node" id="month5"><rect x="1161" y="87" width="208" height="87" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1265" y="115.14" font-weight="700">September</tspan><tspan x="1265" y="135.94">Status: PAY_1</tspan><tspan x="1265" y="156.74">Payment / prior bill</tspan></text>
+</g>
+<g class="node" id="client"><rect x="1120" y="260" width="250" height="84" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1245" y="297.04" font-weight="700">Per-client sequence</tspan><tspan x="1245" y="317.84">Monthly itemsets</tspan></text>
+</g>
+<g class="node" id="default"><rect x="812" y="204" width="250" height="75" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="937" y="236.54" font-weight="700">Default relation</tspan><tspan x="937" y="257.34">sequences_default</tspan></text>
+</g>
+<g class="node" id="nondefault"><rect x="812" y="320" width="250" height="75" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="937" y="352.54" font-weight="700">Non-default relation</tspan><tspan x="937" y="373.34">sequences_nondefault</tspan></text>
+</g>
+<g class="node" id="gsp"><rect x="558" y="260" width="196" height="84" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="656" y="297.04" font-weight="700">GSP</tspan><tspan x="656" y="317.84">-I 0 -S 0.10</tspan></text>
+</g>
+<g class="node" id="patterns"><rect x="291" y="260" width="208" height="84" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="395" y="297.04" font-weight="700">Patterns</tspan><tspan x="395" y="317.84">Per-group support</tspan></text>
+</g>
+<g class="node" id="select"><rect x="77" y="594" width="336" height="91" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="245" y="634.54" font-weight="700">Fit partition only</tspan><tspan x="245" y="655.34">Select supervised patterns</tspan></text>
+</g>
+<g class="node" id="features"><rect x="469" y="594" width="246" height="91" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="592" y="634.54" font-weight="700">Sequence features</tspan><tspan x="592" y="655.34">Presence indicators</tspan></text>
+</g>
+<g class="node" id="learner"><rect x="771" y="594" width="237" height="91" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="889.5" y="634.54" font-weight="700">Classifier</tspan><tspan x="889.5" y="655.34">J48 or RandomForest</tspan></text>
+</g>
+<g class="node" id="valid"><rect x="1064" y="594" width="254" height="91" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1191" y="634.54" font-weight="700">Fold validation</tspan><tspan x="1191" y="655.34">Score held-out fold</tspan></text>
+</g>
+<text text-anchor="middle" font-size="14" fill="#6B7280"><tspan x="700" y="454.66">Status items: NO_USE, PAID_FULL, REVOLVING, LATE_1, LATE_2, LATE_3PLUS</tspan><tspan x="700" y="472.86">May to September: compare the current payment with the preceding bill. Payment items: NONE, PARTIAL, COVERED, NO_BALANCE.</tspan></text>
+</svg>

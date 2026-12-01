@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1400" height="877" viewBox="0 0 1400 877" font-family="Inter, Segoe UI, Arial, sans-serif">
+<title>Data preparation and task-specific relations</title>
+<rect width="1400" height="877" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#6B7280"/></marker></defs>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="700" y="31.30" font-weight="700">Data preparation and task-specific relations</tspan></text>
+<rect x="35" y="215" width="1330" height="141" rx="10" fill="white" stroke="#9CA3AF"/>
+<text text-anchor="middle" font-size="20" fill="#1F2937"><tspan x="140" y="242.80" font-weight="700">Phase 2 cleaning</tspan></text>
+<polyline class="edge" points="700,92 700,110" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="700,198 700,264" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="420,154 259,154 259,264" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="980,154 1141,154 1141,264" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="259,340 259,425 517,425" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="700,340 700,396" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="1141,340 1141,425 883,425" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="700,454 700,477" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="700,576 700,598" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="524,626.5 258,626.5 258,702" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="700,655 700,679 826,679 826,702" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="876,626.5 1179,626.5 1179,702" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="700,655 700,679 480,679 480,810" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline class="edge" points="258,778 258,836 268,836" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#arrow)"/>
+<g class="node" id="csv"><rect x="524" y="50" width="352" height="42" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="700" y="76.44" font-weight="700">Source CSV</tspan></text>
+</g>
+<g class="node" id="schema"><rect x="420" y="110" width="560" height="88" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="700" y="138.64" font-weight="700">Phase 1: CSVLoader and schema construction</tspan><tspan x="700" y="159.44">Undocumented EDUCATION and MARRIAGE codes to Other</tspan><tspan x="700" y="180.24">phase1_raw.arff</tspan></text>
+</g>
+<g class="node" id="duplicate"><rect x="67" y="264" width="384" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="259" y="297.04" font-weight="700">Duplicate records</tspan><tspan x="259" y="317.84">35 removed (ID excluded)</tspan></text>
+</g>
+<g class="node" id="missing"><rect x="508" y="264" width="384" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="700" y="297.04" font-weight="700">Missing-value pass</tspan><tspan x="700" y="317.84">numericMedianImputed = {}</tspan></text>
+</g>
+<g class="node" id="iqr"><rect x="949" y="264" width="384" height="76" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1141" y="297.04" font-weight="700">IQR flags; rows retained</tspan><tspan x="1141" y="317.84">phase2_outliers.json</tspan></text>
+</g>
+<g class="node" id="clean"><rect x="517" y="396" width="366" height="58" rx="9" fill="#F1FAF8" stroke="#1A9E8F" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="700" y="420.04" font-weight="700">clean.arff</tspan><tspan x="700" y="440.84">29,965 clients</tspan></text>
+</g>
+<g class="node" id="features"><rect x="364" y="477" width="672" height="99" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="700" y="511.14" font-weight="700">Phase 3: feature engineering</tspan><tspan x="700" y="531.94">UTILIZATION_1, AVG_UTILIZATION, PAY_RATIO, MONTHS_DELAYED</tspan><tspan x="700" y="552.74">MAX_DELAY, BILL_TREND, RISK_TIER</tspan></text>
+</g>
+<g class="node" id="enriched"><rect x="524" y="598" width="352" height="57" rx="9" fill="#F3F6FA" stroke="#2F62E8" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="700" y="621.54" font-weight="700">enriched.arff</tspan><tspan x="700" y="642.34">32 columns</tspan></text>
+</g>
+<g class="node" id="split"><rect x="48" y="702" width="420" height="76" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="258" y="724.64" font-weight="700">Classification: stratified 80/20 split</tspan><tspan x="258" y="745.44">Seed 42</tspan><tspan x="258" y="766.24">Train 23,972 / holdout 5,993</tspan></text>
+</g>
+<g class="node" id="kmeans"><rect x="684" y="702" width="284" height="76" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="826" y="735.04" font-weight="700">K-means</tspan><tspan x="826" y="755.84">Normalized numeric subset</tspan></text>
+</g>
+<g class="node" id="apriori"><rect x="1004" y="702" width="350" height="76" rx="9" fill="#F8F4FD" stroke="#8A4FD6" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="1179" y="735.04" font-weight="700">Apriori</tspan><tspan x="1179" y="755.84">Nominal intervals: clean_assoc.arff</tspan></text>
+</g>
+<g class="node" id="gsp"><rect x="268" y="810" width="424" height="52" rx="9" fill="#FFF8EF" stroke="#D68A1C" stroke-width="1.6"/>
+<text text-anchor="middle" font-size="16" fill="#1F2937"><tspan x="480" y="841.44" font-weight="700">Phase 10: monthly item sequences for GSP</tspan></text>
+</g>
+</svg>

@@ -47,23 +47,31 @@ CreditMiner examines whether six monthly statements distinguish Taiwanese credit
 1. [Default class balance in the cleaned portfolio.](#figure-1)
 2. [Observed default by latest statement status. The dashed line marks the portfolio rate.](#figure-2)
 3. [Undocumented categorical values rewritten during preparation.](#figure-3)
-4. [Dashboard overview with portfolio totals and repayment evidence.](#figure-4)
-5. [Dashboard pipeline view linking processing stages to their outputs.](#figure-5)
-6. [Held-out default F1 and PR AUC for the ten classifier variants.](#figure-6)
-7. [Selected random forest confusion matrix on the held-out clients.](#figure-7)
-8. [ROC curves for the four canonical model variants on the holdout.](#figure-8)
-9. [Precision-recall curves with the default prevalence as a reference.](#figure-9)
-10. [Held-out F1 against build time, with point area indicating per-record prediction time.](#figure-10)
-11. [Within-cluster sum of squares across candidate cluster counts.](#figure-11)
-12. [Silhouette across candidate fits, with the selected count marked.](#figure-12)
-13. [Dashboard persona view with cluster evidence and the PCA display.](#figure-13)
-14. [Support in each outcome group for the highest-ranked default-associated sequences.](#figure-14)
-15. [Exploratory dashboard showing a credit-limit distribution split by outcome.](#figure-15)
-16. [Customer index with account attributes, persona labels, and pagination.](#figure-16)
-17. [Rules dashboard comparing conditions and their refinements.](#figure-17)
-18. [Sequences dashboard comparing pattern support across outcome groups.](#figure-18)
-19. [Insights dashboard with observed group rates and their portfolio reference.](#figure-19)
-20. [Prediction form showing account attributes and monthly input fields.](#figure-20)
+4. [Methodology as CRISP-DM activities mapped to the numbered pipeline phases and their artifacts.](#figure-4)
+5. [Data preparation flow from the source CSV to the enriched relation and its task-specific derivatives.](#figure-5)
+6. [Classification experimental design: variants, cross-validated selection and the held-out evaluation.](#figure-6)
+7. [Clustering and anomaly detection flow with the two conditions that produce the published anomaly set.](#figure-7)
+8. [Sequence construction from monthly statements and the GSP mining path that follows it.](#figure-8)
+9. [Weka components used by CreditMiner, grouped by Explorer tab, with the project class that calls each.](#figure-9)
+10. [System architecture: offline mining, artifact store, Spring Boot API and the Next.js dashboard.](#figure-10)
+11. [Relational data model used by the demo and production profiles.](#figure-11)
+12. [Dashboard overview with portfolio totals and repayment evidence.](#figure-12)
+13. [Dashboard pipeline view linking processing stages to their outputs.](#figure-13)
+14. [Held-out default F1 and PR AUC for the ten classifier variants.](#figure-14)
+15. [Selected random forest confusion matrix on the held-out clients.](#figure-15)
+16. [ROC curves for the four canonical model variants on the holdout.](#figure-16)
+17. [Precision-recall curves with the default prevalence as a reference.](#figure-17)
+18. [Held-out F1 against build time, with point area indicating per-record prediction time.](#figure-18)
+19. [Within-cluster sum of squares across candidate cluster counts.](#figure-19)
+20. [Silhouette across candidate fits, with the selected count marked.](#figure-20)
+21. [Dashboard persona view with cluster evidence and the PCA display.](#figure-21)
+22. [Support in each outcome group for the highest-ranked default-associated sequences.](#figure-22)
+23. [Exploratory dashboard showing a credit-limit distribution split by outcome.](#figure-23)
+24. [Customer index with account attributes, persona labels, and pagination.](#figure-24)
+25. [Rules dashboard comparing conditions and their refinements.](#figure-25)
+26. [Sequences dashboard comparing pattern support across outcome groups.](#figure-26)
+27. [Insights dashboard with observed group rates and their portfolio reference.](#figure-27)
+28. [Prediction form showing account attributes and monthly input fields.](#figure-28)
 
 # List of tables
 
@@ -357,6 +365,14 @@ The primary deliverable is a fitted classifier with an explicit selection criter
 
 The project follows the questions of CRISP-DM from business understanding through delivery. The mapping in Table 5 describes dependencies. The numeric phase names identify saved programs and artifacts. They do not indicate that the project executed every integer as a standalone mining program. In particular, insight assembly brings together evidence from several earlier stages.
 
+Figure 4 links each CRISP-DM activity to the pipeline evidence it produces.
+
+<a id="figure-4"></a>
+
+![Methodology as CRISP-DM activities mapped to the numbered pipeline phases and their artifacts.](figures/diagrams/fig-methodology.png)
+
+*Figure 4. Methodology as CRISP-DM activities mapped to the numbered pipeline phases and their artifacts.*
+
 <a id="table-5"></a>
 
 **Table 5. CRISP-DM activities and corresponding pipeline work.**
@@ -373,6 +389,14 @@ The project follows the questions of CRISP-DM from business understanding throug
 An analytical dependency differs from a display dependency. A change to a chart caption requires no statistical refit. A change to a payment definition changes the meaning of every downstream feature that uses it. The file boundaries help distinguish such changes. They also allow an investigator to determine whether an apparent discrepancy comes from model behavior, a population change, or the presentation of a statistic.
 
 ## 3.2 Data preprocessing
+
+Figure 5 traces the client records through cleaning and shows where the four mining tasks draw their inputs.
+
+<a id="figure-5"></a>
+
+![Data preparation flow from the source CSV to the enriched relation and its task-specific derivatives.](figures/diagrams/fig-preprocessing.png)
+
+*Figure 5. Data preparation flow from the source CSV to the enriched relation and its task-specific derivatives.*
 
 ### 3.2.1 Data format handling
 
@@ -496,7 +520,23 @@ The selection rule maximizes cross-validation F1 for Default=Yes. A tie goes to 
 
 F1 suits a comparison in which both missed defaults and false alerts matter. It gives no direct weight to true negatives. The cost matrix shapes fitting, while cross-validation F1 governs selection across all candidates. Applying the cost ratio again as an improvised selection metric would answer a different question. Chapter 5 reports the actual error counts so readers can examine another objective without altering the historical selection.
 
+Figure 6 shows how the ten classifier variants enter selection and which measurements come from the holdout.
+
+<a id="figure-6"></a>
+
+![Classification experimental design: variants, cross-validated selection and the held-out evaluation.](figures/diagrams/fig-classification-design.png)
+
+*Figure 6. Classification experimental design: variants, cross-validated selection and the held-out evaluation.*
+
 ## 3.4 Clustering
+
+Figure 7 distinguishes the cluster-count sweep from the retained fit and traces both inputs to the anomaly rule.
+
+<a id="figure-7"></a>
+
+![Clustering and anomaly detection flow with the two conditions that produce the published anomaly set.](figures/diagrams/fig-clustering-anomaly.png)
+
+*Figure 7. Clustering and anomaly detection flow with the two conditions that produce the published anomaly set.*
 
 ### 3.4.1 K-means clustering
 
@@ -562,6 +602,14 @@ The builder reads April first and ends with September. Every month contributes o
 
 April contains only a status item because the March bill is unavailable. For later months, the builder compares the current payment with the preceding month's bill. If that bill was zero or negative, nothing was due, whatever the client paid. For a positive bill, the three possibilities are no payment, a partial payment, or a payment that covers the bill. These categories express coverage of the observed previous bill.
 
+Figure 8 follows the monthly itemsets into descriptive mining and the fold-local feature experiment.
+
+<a id="figure-8"></a>
+
+![Sequence construction from monthly statements and the GSP mining path that follows it.](figures/diagrams/fig-sequence-construction.png)
+
+*Figure 8. Sequence construction from monthly statements and the GSP mining path that follows it.*
+
 ### 3.7.2 GSP pattern mining
 
 GSP searches for ordered subsequences of monthly itemsets [9, 12]. Items within braces belong to one monthly observation. Successive braces impose temporal order and allow intervening observations. A client contributes at most once to the support of a given pattern, even if the pattern occurs repeatedly. Within-class support divides matching clients by clients in that class.
@@ -616,6 +664,14 @@ In precision-recall space the horizontal coordinate is recall and the vertical c
 
 The team ran the experiments through the Java API of Weka 3.8.6. Maven resolves the Waikato `weka-stable` artifact and the separate packages for SMOTE and generalized sequential patterns. Explorer exposes the same learners, filters, and property editors [3, 4, 27, 28]. Appendix B records the options exported for each fitted classifier. The following walkthrough identifies where the program sets those options and where a reader can inspect them in Explorer. Source locations are relative to the Java package root listed in Appendix C. Some operations, such as creating an attribute from a Java array, have a visible result in Explorer but no option string.
 
+Figure 9 maps the Weka classes to the Java call sites used in the Explorer walkthrough.
+
+<a id="figure-9"></a>
+
+![Weka components used by CreditMiner, grouped by Explorer tab, with the project class that calls each.](figures/diagrams/fig-weka-components.png)
+
+*Figure 9. Weka components used by CreditMiner, grouped by Explorer tab, with the project class that calls each.*
+
 **Load the source and inspect the header.** In `DataLoader.java:39`, `CSVLoader` reads the input stream using its default CSV settings. In Explorer the corresponding action is **Preprocess > Open file**, with CSV selected as the file type. At this point Weka can infer fields from the incoming values. That inference alone cannot tell it which integers denote nominal education categories or which status column represents September. The application supplies this interpretation before saving the normalized file. To inspect the exact result, open the saved phase-1 ARFF and select an attribute in the left-hand list. Its type and values appear in the selected-attribute panel.
 
 **Construct records with a stable schema.** An `Attribute` defines a numeric field or a nominal field with an ordered list of allowed values. `DataLoader.java:83` constructs the nominal sex attribute, and the neighboring declarations specify the other categories and the target. `Instances` at `DataLoader.java:95` holds this header together with its records. A `DenseInstance` at `DataLoader.java:136` receives values in that header order and retains the incoming row weight. None of these data containers takes learner options. **Preprocess > Edit** shows the resulting cells and columns. Selecting the class named Default identifies the outcome. A classifier reading the position of a nominal value depends on the ordering in that header.
@@ -649,6 +705,14 @@ For sequences select **Associate > GeneralizedSequentialPatterns** from the gene
 ## 4.1 Architecture
 
 CreditMiner separates offline mining from online inspection. The offline Java programs read the source and write ARFF, JSON, CSV, and serialized Weka models. The Spring Boot service loads the appropriate evidence or model for a request. The web application consumes typed JSON responses. An analyst can inspect the resulting evidence without running model selection again.
+
+Figure 10 traces the path from offline mining artifacts through the API to the dashboard.
+
+<a id="figure-10"></a>
+
+![System architecture: offline mining, artifact store, Spring Boot API and the Next.js dashboard.](figures/diagrams/fig-system-architecture.png)
+
+*Figure 10. System architecture: offline mining, artifact store, Spring Boot API and the Next.js dashboard.*
 
 The demo profile uses H2 in memory and seeds it from local artifacts. Customer searches and grouped summaries can use relational records, while the sequence service returns saved experiment evidence. The describe service computes column summaries from the richest available dataset. It prefers enriched ARFF, then clean ARFF, raw ARFF, and finally the source CSV. Thus a live description and a saved Phase 1 profile can legitimately describe different schemas.
 
@@ -767,25 +831,33 @@ The insight stage provides a further distinction. It records counts and rates, w
 
 List endpoints bound response size through pagination or filtering where specified. Customer pages start at one, with a default size of 20 and a maximum of 100. The customer index supports sorting and outcome or cluster selection. The cluster-specific customer route supplies a direct path from a summary to its constituent records. A page of customer rows describes one slice of the result and cannot provide a portfolio denominator on its own.
 
+Figure 11 identifies the five persistent entities and the cluster identifiers that link customer and prediction records to a persona.
+
+<a id="figure-11"></a>
+
+![Relational data model used by the demo and production profiles.](figures/diagrams/fig-data-model.png)
+
+*Figure 11. Relational data model used by the demo and production profiles.*
+
 EDA routes also require the reader to identify the requested dimension. The distribution route describes counts over a field. The default-by route returns outcomes within each group. A large histogram bar indicates many observations. A high default-rate bar indicates a large proportion within that group. The correlation and PCA routes summarize relationships among measurements. The mining-report route assembles those results alongside methodology and evaluation for the report pages.
 
 ## 4.5 Dashboard implementation
 
 The overview presents the portfolio denominator and class balance. EDA lets the reader change dimensions. The clusters page exposes group profiles and their population shares. Customers provides the record-level drill-down. Rules and sequences use separate views because a conjunction within an account differs from a chronological pattern. Insights connects a finding with its evidence and a suggested review action. Predict submits a statement history to the fitted service.
 
-<a id="figure-4"></a>
+<a id="figure-12"></a>
 
 ![Dashboard overview with portfolio totals and repayment evidence.](images/dashboard-overview.png)
 
-*Figure 4. Dashboard overview with portfolio totals and repayment evidence.*
+*Figure 12. Dashboard overview with portfolio totals and repayment evidence.*
 
 The pipeline page explains execution order. The mining report collects model comparison, methodology, and evidence in a navigable document. The paper route provides a print-oriented view. Chart captions name the population, measure, or comparison where space permits. Category labels translate status codes into financial terms. Counts beside rates help a reader distinguish a common pattern from a high percentage in a small group.
 
-<a id="figure-5"></a>
+<a id="figure-13"></a>
 
 ![Dashboard pipeline view linking processing stages to their outputs.](images/dashboard-pipeline.png)
 
-*Figure 5. Dashboard pipeline view linking processing stages to their outputs.*
+*Figure 13. Dashboard pipeline view linking processing stages to their outputs.*
 
 The design uses the portfolio rate as a visible reference for default comparisons. Detailed tables support inspection of values that would be hard to read from chart geometry alone. Report figures retain the numbering inside the original dashboard export. The captions and figure list in this document number those exports in reading order.
 
@@ -830,11 +902,11 @@ The submission builder packages the academic demonstration. Its normal PDF path 
 
 The cost-sensitive random forest leads on cross-validation default F1 at 0.526. Logistic SMOTE follows at 0.521. On holdout, both round to F1 0.533. The unrounded comparison places the forest slightly higher, but the selection had already occurred on the training partition. Rounding the published values prevents a small test difference from appearing more informative than the experiment justifies.
 
-<a id="figure-6"></a>
+<a id="figure-14"></a>
 
 ![Held-out default F1 and PR AUC for the ten classifier variants.](figures/mining-report-model-comparison-chart.png)
 
-*Figure 6. Held-out default F1 and PR AUC for the ten classifier variants.*
+*Figure 14. Held-out default F1 and PR AUC for the ten classifier variants.*
 
 The baseline forest has the highest test accuracy and precision for default among the listed variants. Its lower default recall explains why it loses under the selected objective. Naive Bayes with SMOTE finds a larger fraction of defaults but also produces more false alerts. There is no common ordering across all performance measures. The appropriate comparison depends on the consequence of an extra review relative to a missed default.
 
@@ -872,11 +944,11 @@ The model identifies 54.7% of observed defaults. Of its 1,393 positive decisions
 
 Table 11 lets the reader compare the absolute costs of a queue. Baseline logistic regression produces the fewest false alerts, 243, but misses 867 defaults. Naive Bayes with SMOTE misses the fewest defaults, 451, while flagging 1,311 clients who repaid. Neither extreme wins the cross-validation F1 comparison. An issuer can inspect these alternatives to see how a preference for a short queue or broad coverage changes the burden of review [17, 24].
 
-<a id="figure-7"></a>
+<a id="figure-15"></a>
 
 ![Selected random forest confusion matrix on the held-out clients.](figures/report-paper-paper-best-confusion.png)
 
-*Figure 7. Selected random forest confusion matrix on the held-out clients.*
+*Figure 15. Selected random forest confusion matrix on the held-out clients.*
 
 Rows in the source matrix denote actual class and columns denote predicted class, both ordered No then Yes. The selected forest correctly identifies 725 defaults and misses 601. Its other 668 positive decisions refer to clients who repaid. Thus a review process that acted on every positive label would inspect 1,393 clients. An observed correct alert establishes detection in this sample. It does not establish that an intervention would avert a default.
 
@@ -888,19 +960,19 @@ Cohen's kappa equals the difference between observed and expected agreement divi
 
 ### 5.1.5 ROC and PR
 
-<a id="figure-8"></a>
+<a id="figure-16"></a>
 
 ![ROC curves for the four canonical model variants on the holdout.](figures/report-paper-paper-roc-curves.png)
 
-*Figure 8. ROC curves for the four canonical model variants on the holdout.*
+*Figure 16. ROC curves for the four canonical model variants on the holdout.*
 
-In Figure 8 the operating threshold varies along each curve. An analyst with a maximum tolerable false-positive rate would read vertically at that rate and compare the corresponding default recalls [23]. The overall area need not identify the best curve in that particular region. Table 9 gives the cost-sensitive forest the highest holdout ROC area among the candidates. The baseline tree has the lowest area. Neither number determines a feasible alert volume without choosing a threshold.
+In Figure 16 the operating threshold varies along each curve. An analyst with a maximum tolerable false-positive rate would read vertically at that rate and compare the corresponding default recalls [23]. The overall area need not identify the best curve in that particular region. Table 9 gives the cost-sensitive forest the highest holdout ROC area among the candidates. The baseline tree has the lowest area. Neither number determines a feasible alert volume without choosing a threshold.
 
-<a id="figure-9"></a>
+<a id="figure-17"></a>
 
 ![Precision-recall curves with the default prevalence as a reference.](figures/report-paper-paper-pr-curves.png)
 
-*Figure 9. Precision-recall curves with the default prevalence as a reference.*
+*Figure 17. Precision-recall curves with the default prevalence as a reference.*
 
 The selected forest achieves holdout ROC AUC 0.777 and PR AUC 0.550. ROC AUC describes pairwise ranking across classes. PR AUC emphasizes how many true defaults remain among clients above a changing threshold. The no-skill precision reference is approximately 22.1%. The baseline forest achieves PR AUC 0.558 despite identifying fewer defaults at its recorded decision point. A curve describes performance over many thresholds, whereas a confusion matrix describes one decision rule.
 
@@ -945,11 +1017,11 @@ The tier, number of late months, and maximum delay all depend on the status hist
 
 Table 13 separates the cost of producing a model from the cost of applying it again. Baseline Naive Bayes has the shortest recorded build and validation times. Logistic SMOTE has the longest in both columns, yet its batch scoring time is close to that of the much faster-fitting tree. A reviewer assessing repeated portfolio scoring therefore needs the holdout column as well as the training column. None of these measurements includes preparing a response for an individual browser request.
 
-<a id="figure-10"></a>
+<a id="figure-18"></a>
 
 ![Held-out F1 against build time, with point area indicating per-record prediction time.](figures/report-paper-paper-quality-runtime.png)
 
-*Figure 10. Held-out F1 against build time, with point area indicating per-record prediction time.*
+*Figure 18. Held-out F1 against build time, with point area indicating per-record prediction time.*
 
 The selected forest takes 10,047 ms to build and 704 ms to score the entire holdout. Logistic SMOTE takes 29,976 ms to build and 10 ms to score that same batch. If frequent batch scoring dominates the workload, their similar test F1 makes that distinction relevant. If the model is retrained frequently, the ranking by build cost reverses. The training experiment supplies elapsed times but does not provide hardware-normalized throughput or monetary costs.
 
@@ -973,19 +1045,19 @@ The selected forest takes 10,047 ms to build and 704 ms to score the entire hold
 
 Table 14 gives different answers under the two numerical criteria. The largest candidate count has the smallest squared error and the smallest candidate count has the highest silhouette. The retained count sits between them. This disagreement is informative because compactness rewards an additional center whenever it explains within-group variation. Silhouette also asks whether a client's next closest group remains distinct. The choice recorded in the artifact explicitly adds the requirement of interpretable repayment groups [19, 20, 41].
 
-<a id="figure-11"></a>
+<a id="figure-19"></a>
 
 ![Within-cluster sum of squares across candidate cluster counts.](figures/mining-report-elbow-wcss.png)
 
-*Figure 11. Within-cluster sum of squares across candidate cluster counts.*
+*Figure 19. Within-cluster sum of squares across candidate cluster counts.*
 
-Figure 11 shows a continuing decline across the tested counts. The slope between adjacent points gives the reduction in dispersion available from another center. It does not measure the reduction in missed defaults. A reader can ask whether an additional partition reveals a behavior that can be explained from the underlying statements. A decline alone supplies insufficient evidence for that interpretation [41, 42].
+Figure 19 shows a continuing decline across the tested counts. The slope between adjacent points gives the reduction in dispersion available from another center. It does not measure the reduction in missed defaults. A reader can ask whether an additional partition reveals a behavior that can be explained from the underlying statements. A decline alone supplies insufficient evidence for that interpretation [41, 42].
 
-<a id="figure-12"></a>
+<a id="figure-20"></a>
 
 ![Silhouette across candidate fits, with the selected count marked.](figures/mining-report-silhouette.png)
 
-*Figure 12. Silhouette across candidate fits, with the selected count marked.*
+*Figure 20. Silhouette across candidate fits, with the selected count marked.*
 
 Two groups give the highest sweep silhouette, 0.4682, but the larger group contains about 82% of clients. The four-group sweep has silhouette 0.2594. It permits a distinction between occasional and persistent delays and between two lower-default behaviors. The final K-means++ refit retained seed 7, WCSS 2,006.95, and silhouette 0.2509. Lower WCSS in the refit does not guarantee higher silhouette, since the criteria summarize different aspects of the geometry.
 
@@ -1029,11 +1101,11 @@ The maximum-delay row averages the signed feature used in fitting. The personas 
 
 The first component explains 37.6% of total feature variance and the second explains 20.4%. Together they explain 58.1% before rounding the individual shares. The artifact also reports shares relative to just the two exported components. Those shares sum to the full displayed plane by construction. Only the total-space measure answers how much of the original feature variation the plot preserves.
 
-<a id="figure-13"></a>
+<a id="figure-21"></a>
 
 ![Dashboard persona view with cluster evidence and the PCA display.](images/dashboard-clusters.png)
 
-*Figure 13. Dashboard persona view with cluster evidence and the PCA display.*
+*Figure 21. Dashboard persona view with cluster evidence and the PCA display.*
 
 The point file covers all 29,965 cleaned clients. A viewer can follow a point's cluster identifier back to a persona and its centroid. Apparent overlap in the display is consistent with a moderate final silhouette. Clients can still differ along axes omitted from the plot. The projection supplies a visual interpretation of assignments already made in the larger space.
 
@@ -1110,11 +1182,11 @@ How items are coded, from April through September:
 - Payment against the preceding bill: `NONE` - no payment, `PARTIAL` - partial payment, `COVERED` - payment covers the bill, `NO_BALANCE` - nothing due. April has no payment item because the March bill is unavailable.
 - A plus sign joins events in the same statement. "Then" marks a later statement and allows gaps. A multiplier after a step gives the number of repetitions.
 
-<a id="figure-14"></a>
+<a id="figure-22"></a>
 
 ![Support in each outcome group for the highest-ranked default-associated sequences.](figures/report-paper-paper-sequence-support.png)
 
-*Figure 14. Support in each outcome group for the highest-ranked default-associated sequences.*
+*Figure 22. Support in each outcome group for the highest-ranked default-associated sequences.*
 
 2 months late in at least one statement: 58.1% of defaulters vs 19.1% of non-defaulters (3.0x). For the story that pairs a two-month delay with a partial payment, both events occur on the same statement. The story that pairs a two-month delay with a later missed payment depends on their order. Among non-defaulters, the representative patterns include both repeated revolving balances and bills paid in full.
 
@@ -1152,57 +1224,57 @@ The ten findings below follow the insight catalogue. The recommendations describ
 
 The EDA screen displays the distribution of a selected variable and summaries by outcome. A reviewer can see where many accounts occur and compare the scales of the two classes. Moving to the customer page changes the unit from an aggregate bin to an account. The visible page offers examples from the portfolio. The complete population count remains the denominator for portfolio claims.
 
-<a id="figure-15"></a>
+<a id="figure-23"></a>
 
 ![Exploratory dashboard showing a credit-limit distribution split by outcome.](images/dashboard-eda.png)
 
-*Figure 15. Exploratory dashboard showing a credit-limit distribution split by outcome.*
+*Figure 23. Exploratory dashboard showing a credit-limit distribution split by outcome.*
 
-The outcome split in Figure 15 helps distinguish a populous credit-limit band from a band with an unusually high default rate. The reader first checks the selected variable and the bin boundaries. A prevalence comparison then needs the outcome counts within each band. Looking only at the largest group of defaults would favor bands containing many clients of either outcome.
+The outcome split in Figure 23 helps distinguish a populous credit-limit band from a band with an unusually high default rate. The reader first checks the selected variable and the bin boundaries. A prevalence comparison then needs the outcome counts within each band. Looking only at the largest group of defaults would favor bands containing many clients of either outcome.
 
-<a id="figure-16"></a>
+<a id="figure-24"></a>
 
 ![Customer index with account attributes, persona labels, and pagination.](images/dashboard-customers.png)
 
-*Figure 16. Customer index with account attributes, persona labels, and pagination.*
+*Figure 24. Customer index with account attributes, persona labels, and pagination.*
 
-Figure 16 gives the reader a route from a portfolio summary to its constituent accounts. The limit, repayment fields, and persona refer to individual clients on the current page. Moving through pages changes the visible records. A claim about an entire persona still requires the persona total and outcomes in Table 15.
+Figure 24 gives the reader a route from a portfolio summary to its constituent accounts. The limit, repayment fields, and persona refer to individual clients on the current page. Moving through pages changes the visible records. A claim about an entire persona still requires the persona total and outcomes in Table 15.
 
 The rule view presents the base condition and available combinations. The sequence view instead places events in billing order and contrasts the two outcome groups. Reading them side by side illustrates the difference between the probability of an outcome under a condition and the prevalence of a history among clients with that outcome.
 
-<a id="figure-17"></a>
+<a id="figure-25"></a>
 
 ![Rules dashboard comparing conditions and their refinements.](images/dashboard-rules.png)
 
-*Figure 17. Rules dashboard comparing conditions and their refinements.*
+*Figure 25. Rules dashboard comparing conditions and their refinements.*
 
-Figure 17 organizes overlapping rules into families. Start at the base condition and then inspect the added restriction. A higher confidence after refinement describes a narrower population. Reading the support beside it prevents a small, high-confidence group from being mistaken for a broad review policy.
+Figure 25 organizes overlapping rules into families. Start at the base condition and then inspect the added restriction. A higher confidence after refinement describes a narrower population. Reading the support beside it prevents a small, high-confidence group from being mistaken for a broad review policy.
 
-<a id="figure-18"></a>
+<a id="figure-26"></a>
 
 ![Sequences dashboard comparing pattern support across outcome groups.](images/dashboard-sequences.png)
 
-*Figure 18. Sequences dashboard comparing pattern support across outcome groups.*
+*Figure 26. Sequences dashboard comparing pattern support across outcome groups.*
 
-Figure 18 places the repayment story alongside its two outcome-group supports. Read each step in billing order before comparing the bars. An item occurring with a delay has a different meaning from an item occurring after it. The support denominator stays within each outcome group as the selected story changes.
+Figure 26 places the repayment story alongside its two outcome-group supports. Read each step in billing order before comparing the bars. An item occurring with a delay has a different meaning from an item occurring after it. The support denominator stays within each outcome group as the selected story changes.
 
 The insights page connects a reported rate to comparison groups and a proposed review action. The prediction form accepts an individual history. Its captured initial state illustrates the inputs a user supplies before requesting a score. It does not document a completed inference or its latency.
 
-<a id="figure-19"></a>
+<a id="figure-27"></a>
 
 ![Insights dashboard with observed group rates and their portfolio reference.](images/dashboard-insights.png)
 
-*Figure 19. Insights dashboard with observed group rates and their portfolio reference.*
+*Figure 27. Insights dashboard with observed group rates and their portfolio reference.*
 
-Figure 19 exposes the evidence behind an insight and the portfolio comparison used to explain it. A reviewer can check the baseline, subgroup rate, and population before interpreting the recommendation. The card documents an observed difference. Its recommended action would require a separate study to establish a benefit.
+Figure 27 exposes the evidence behind an insight and the portfolio comparison used to explain it. A reviewer can check the baseline, subgroup rate, and population before interpreting the recommendation. The card documents an observed difference. Its recommended action would require a separate study to establish a benefit.
 
-<a id="figure-20"></a>
+<a id="figure-28"></a>
 
 ![Prediction form showing account attributes and monthly input fields.](images/dashboard-predict.png)
 
-*Figure 20. Prediction form showing account attributes and monthly input fields.*
+*Figure 28. Prediction form showing account attributes and monthly input fields.*
 
-Figure 20 shows where the predictor receives the limit and the monthly histories. The status, bill, and payment inputs must refer to the same client in the displayed month order. The saved response sample provides a separate example of the fields returned after submission. It is the response, rather than the empty form, that identifies the classifier used.
+Figure 28 shows where the predictor receives the limit and the monthly histories. The status, bill, and payment inputs must refer to the same client in the displayed month order. The saved response sample provides a separate example of the fields returned after submission. It is the response, rather than the empty form, that identifies the classifier used.
 
 ## 5.6 Discussion
 
@@ -1490,6 +1562,7 @@ Paths below are repository-relative. P denotes `backend/data/processed/`, W deno
 |Anomaly counts, cutoffs, and rate | P `phase6_anomalies.json`, P `phase2_outliers.json`, Java `service/Preprocessor.java:141-146` | phase2OutlierCount, clusterMildOutlierCount, clusterStrongOutlierCount, combinedAnomalyCount/Pct, clusterDistanceMu/Sigma, mildThreshold, strongThreshold. Intersect strong-distance flags with saved IQR-based outlierClientIds.|
 |Tables 18-19, GSP results and selection time | P `phase10_sequences.json`, W `sequences.json` | itemMapping, groups, minSupport, count(patterns), stories.defaultStories and stories.nonDefaultStories (familyStory, displayText, supportDefault, supportNonDefault, groupPrevalenceRatio), featureExperiment.k/results/patternSelection.selectionTimeMs|
 |All ten insights and their recommendations | P `phase9_insight_facts.json`, W `facts.json`, W/R `insights.json`, W/R `insight-visuals.json`, W `overview.json` | overall, repaymentFacts, personaFacts, byCluster, defaultByBucket by named feature. Match priority, headline.factId, facts[].factId/value/n/source, bars and riskTierBreakdown|
+|Structural diagrams (Figures 4-11) | `scripts/diagrams/build-diagrams.mjs`; Tables 5-7, Sections 3-4; P `phase2_report.json`, `phase2_outliers.json`, `phase3_report.json`, `phase5_comparison.csv`, `phase6_elbow.json`, `phase6_clusters.json`, `phase6_anomalies.json`, `phase10_sequences.json`; Java service, pipeline, sequence, controller, entity and demo initializer classes; `backend/pom.xml`, `web/package.json`, `web/src/app` | Phase outputs, filter order, split and fit settings, item vocabulary, call sites, routes and identifier fields.|
 |Figure files and original chart captions | D `figures/manifest.json` | Match embedded basename to file. route, captionId and caption identify each chart. Source fields by figure follow below|
 |Dashboard captures | D `images/dashboard-*.png` | Byte-identical Wave 8 screenshots. The verification record gives their original paths|
 |Worked client, all seven derived values and flags | W `customer-1.json` | limitBal, billAmt1 through billAmt6, payAmt1 through payAmt6, pay1 through pay6, utilization1, avgUtilization, payRatio, monthsDelayed, maxDelay, billTrend, riskTier, centroidDistance, isOutlier, isAnomaly.|
@@ -1505,7 +1578,7 @@ Paths below are repository-relative. P denotes `backend/data/processed/`, W deno
 |Compose format, database server and Maven prerequisite | `docker-compose.yml`, `docs/submission-README.md` | version, postgres.image and optional source rebuild requirements.|
 |Bibliographic volumes, dates, pages and software versions | `.handoff/report/packet-11D.md`, `.handoff/report/REPORT.11C.md` | Fixed reference list and prior bibliography. Historical access dates follow the supplied records. Entry [59] year 2013 from the package metadata page (accessed Dec. 01, 2026).|
 
-Figures 1-3 use the class breakdown, September status groups, and undocumented code counts. Figures 4-5 show the overview and processing-stage screens. Figures 6-10 use the variant comparisons, selected error matrix, canonical curves, and timing fields. Figures 11-12 use the cluster sweep scores. Figure 13 shows the persona dashboard. Figure 14 uses topDefaultPatterns. Figures 15-20 reproduce the EDA, customer, rule, sequence, insight, and prediction screens in that order.
+Figures 1-3 use the class breakdown, September status groups, and undocumented code counts. Figures 12-13 show the overview and processing-stage screens. Figures 14-18 use the variant comparisons, selected error matrix, canonical curves, and timing fields. Figures 19-20 use the cluster sweep scores. Figure 21 shows the persona dashboard. Figure 22 uses topDefaultPatterns. Figures 23-28 reproduce the EDA, customer, rule, sequence, insight, and prediction screens in that order.
 
 # Appendix D Reproducing the models in the Weka Explorer
 
