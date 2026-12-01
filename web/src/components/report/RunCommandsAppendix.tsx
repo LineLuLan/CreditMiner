@@ -108,7 +108,7 @@ function CommandSection({
 
 function CommandBlock({ children }: { children: string }) {
   return (
-    <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/40 p-4 text-xs leading-5">
+    <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-control bg-muted/40 p-4 text-xs leading-5">
       <code>{children}</code>
     </pre>
   );

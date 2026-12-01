@@ -35,8 +35,8 @@ export function Sidebar() {
   const { data: clusters } = useClusters();
   const k = clusters?.find((cluster) => cluster.evidence)?.evidence?.k;
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 shrink-0 border-r bg-card md:flex md:flex-col">
-      <div className="flex h-16 items-center gap-2.5 border-b px-6">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 shrink-0 bg-card md:flex md:flex-col">
+      <div className="flex h-16 items-center gap-2.5 px-5">
         <span className="grid h-8 w-8 place-items-center rounded-md bg-primary text-primary-foreground shadow-sm">
           <Sparkles className="h-4 w-4" aria-hidden />
         </span>
@@ -57,7 +57,7 @@ export function Sidebar() {
               className={cn(
                 "group relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                 active
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary/10 text-foreground"
                   : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
               )}
             >
@@ -78,7 +78,7 @@ export function Sidebar() {
           );
         })}
       </nav>
-      <div className="border-t p-4 text-xs text-muted-foreground">
+      <div className="p-4 text-xs text-muted-foreground">
         <p className="font-medium text-foreground">Demo build</p>
         <p>CRISP-DM {"\u00b7"} UCI credit default{k != null ? ` \u00b7 ${k} personas` : ""}</p>
       </div>

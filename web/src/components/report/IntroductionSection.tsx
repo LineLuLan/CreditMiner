@@ -6,10 +6,12 @@ import { ReportSection } from "./ReportPrimitives";
 
 export function IntroductionSection({
   report,
+  children,
   id = "section-1",
   title = "1 Introduction",
 }: {
   report: MiningReport;
+  children?: React.ReactNode;
   id?: string;
   title?: string;
 }) {
@@ -38,6 +40,7 @@ export function IntroductionSection({
           <li>It provides repeatable CLI commands and parameters.</li>
         </ul>
       </div>
+      {children}
     </ReportSection>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { WEB_SECTIONS } from "./ReportToc";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
@@ -89,7 +90,7 @@ export function ReportFigure({
   className?: string;
 }) {
   return (
-    <figure className={cn("report-figure min-w-0 max-w-full break-inside-avoid", className)}>
+    <figure data-caption-id={id} className={cn("report-figure min-w-0 max-w-full break-inside-avoid", className)}>
       {children}
       <Caption kind="figure" id={id}>
         {caption}
@@ -113,13 +114,14 @@ export function ReportTable({
 }) {
   return (
     <figure
+      data-caption-id={id}
       className={cn(
         "report-table min-w-0 max-w-full",
         allowPageBreak ? "report-table-long" : "break-inside-avoid",
         className,
       )}
     >
-      <div className="max-w-full overflow-x-auto rounded-lg border">{children}</div>
+      <div className="max-w-full overflow-x-auto">{children}</div>
       <Caption kind="table" id={id}>
         {caption}
       </Caption>
@@ -146,12 +148,12 @@ export function ReportSection({
     <section
       id={id}
       className={cn(
-        "report-section min-w-0 max-w-full scroll-mt-20 space-y-5",
+        "report-section min-w-0 max-w-full scroll-mt-20 space-y-5 rounded-card bg-card p-5 shadow-card print:border-0 print:p-0",
         appendix && "report-appendix-start",
         className,
       )}
     >
-      <div className="report-heading border-b pb-3">
+      <div className="report-heading pb-3">
         <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
       </div>
       {takeaway ? <Takeaway>{takeaway}</Takeaway> : null}
@@ -162,7 +164,7 @@ export function ReportSection({
 
 export function Takeaway({ children }: { children: ReactNode }) {
   return (
-    <p className="report-takeaway break-inside-avoid rounded-lg border-l-4 border-primary bg-accent px-4 py-3 text-sm font-medium leading-6">
+    <p className="report-takeaway break-inside-avoid rounded-control bg-muted/40 px-4 py-3 text-sm font-medium leading-6">
       {children}
     </p>
   );
@@ -180,44 +182,24 @@ export function ReportDetails({
   return (
     <details
       className={cn(
-        "report-details report-detail-source min-w-0 max-w-full rounded-lg border bg-card",
+        "report-details report-detail-source min-w-0 max-w-full",
         className,
       )}
     >
       <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         {label}
       </summary>
-      <div className="report-details-body min-w-0 max-w-full border-t px-4 py-3 text-sm leading-6 text-muted-foreground">
+      <div className="report-details-body min-w-0 max-w-full px-4 py-3 text-sm leading-6 text-muted-foreground">
         {children}
       </div>
     </details>
   );
 }
 
-const TOC = [
-  ["section-1", "1 Introduction"],
-  ["section-2", "2 Executive summary"],
-  ["section-3", "3 Data understanding"],
-  ["section-4", "4 Data preparation"],
-  ["section-5", "5 Modelling"],
-  ["section-5-1", "5.1 Algorithms"],
-  ["section-5-2", "5.2 Personas (K-means)"],
-  ["section-5-3", "5.3 Association rules and anomalies"],
-  ["section-5-4", "5.4 Sequence mining"],
-  ["section-6", "6 Evaluation"],
-  ["section-7", "7 Insights and recommendations"],
-  ["section-8", "8 Limitations and next steps"],
-  ["section-9", "9 Conclusions"],
-  ["references", "References"],
-  ["appendix-b", "Appendix B Parameters"],
-  ["appendix-c", "Appendix C Evidence notes"],
-  ["appendix-d", "Appendix D Run commands"],
-] as const;
-
 function TocLinks() {
   return (
     <nav aria-label="Report contents" className="space-y-1 text-sm">
-      {TOC.map(([href, label]) => (
+      {WEB_SECTIONS.map(([href, label]) => (
         <Link
           key={href}
           href={`#${href}`}
@@ -236,13 +218,13 @@ function TocLinks() {
 export function ReportToc() {
   return (
     <>
-      <aside className="report-toc sticky top-20 hidden self-start rounded-lg border bg-card p-3 lg:block">
+      <aside className="report-toc sticky top-20 hidden self-start rounded-lg bg-card p-4 text-card-foreground shadow-card lg:block">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Contents
         </p>
         <TocLinks />
       </aside>
-      <details className="report-toc rounded-lg border bg-card p-3 lg:hidden">
+      <details className="report-toc rounded-lg bg-card p-4 text-card-foreground shadow-card lg:hidden">
         <summary className="cursor-pointer text-sm font-semibold">Report contents</summary>
         <div className="mt-3">
           <TocLinks />
@@ -254,7 +236,7 @@ export function ReportToc() {
 
 export function EmptyEvidence({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+    <div className="rounded-card border border-dashed p-4 text-sm text-muted-foreground">
       {children}
     </div>
   );

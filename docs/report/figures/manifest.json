@@ -1,0 +1,434 @@
+[
+  {
+    "route": "/mining-report",
+    "captionId": "paper-team",
+    "caption": "Project team.",
+    "file": "mining-report-paper-team.png",
+    "cssWidth": 868,
+    "cssHeight": 212
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "class-balance",
+    "caption": "Figure 1. Default class balance for 29,965 clients.",
+    "file": "mining-report-class-balance.png",
+    "cssWidth": 426,
+    "cssHeight": 302
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "tier-balance",
+    "caption": "Table 1. Risk-tier balance in the prepared dataset.",
+    "file": "mining-report-tier-balance.png",
+    "cssWidth": 426,
+    "cssHeight": 302
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "default-dimension",
+    "caption": "Figure 2. Default rate by Latest statement status (Sep). The dashed line shows the portfolio rate.",
+    "file": "mining-report-default-dimension.png",
+    "cssWidth": 868,
+    "cssHeight": 340
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "unknown-rewrites-chart",
+    "caption": "Figure 3. Unknown categorical values rewritten during preparation.",
+    "file": "mining-report-unknown-rewrites-chart.png",
+    "cssWidth": 426,
+    "cssHeight": 532
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "outlier-counts-chart",
+    "caption": "Figure 4. Combined outlier flags by numeric column.",
+    "file": "mining-report-outlier-counts-chart.png",
+    "cssWidth": 426,
+    "cssHeight": 532
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "unknown-rewrites",
+    "caption": "Table 2. Categorical codes mapped to labels; undocumented codes rewritten to Other.",
+    "file": "mining-report-unknown-rewrites.png",
+    "cssWidth": 410,
+    "cssHeight": 332
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "negative-bill-counts",
+    "caption": "Table 3. 3,932 negative bill amounts retained as valid credit balances.",
+    "file": "mining-report-negative-bill-counts.png",
+    "cssWidth": 410,
+    "cssHeight": 332
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "outlier-counts",
+    "caption": "Table 4. Outlier counts by column. Policy: flag only, rows retained.",
+    "file": "mining-report-outlier-counts.png",
+    "cssWidth": 410,
+    "cssHeight": 888
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "engineered-features",
+    "caption": "Table 5. 7 derived features from 25 input columns.\nCodes below 0 mean paid in full or no card use; the Personas page reports the clipped mean (codes < 0 counted as 0), e.g. portfolio 0.7 months vs raw 0.44.",
+    "file": "mining-report-engineered-features.png",
+    "cssWidth": 868,
+    "cssHeight": 463
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "algorithm-decisiontree-variants",
+    "caption": "Table 6. J48 variants and run times.",
+    "file": "mining-report-algorithm-decisiontree-variants.png",
+    "cssWidth": 1080,
+    "cssHeight": 239
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "algorithm-decisiontree-confusion",
+    "caption": "Figure 5. J48 confusion matrix for its best CV-F1 variant (cost‑sensitive).",
+    "file": "mining-report-algorithm-decisiontree-confusion.png",
+    "cssWidth": 796,
+    "cssHeight": 444.15625
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "algorithm-randomforest-variants",
+    "caption": "Table 7. Random forest variants and run times.",
+    "file": "mining-report-algorithm-randomforest-variants.png",
+    "cssWidth": 1080,
+    "cssHeight": 263
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "algorithm-randomforest-confusion",
+    "caption": "Figure 6. Random forest confusion matrix for its best CV-F1 variant (cost‑sensitive).",
+    "file": "mining-report-algorithm-randomforest-confusion.png",
+    "cssWidth": 796,
+    "cssHeight": 444.15625
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "algorithm-naivebayes-variants",
+    "caption": "Table 8. Naive Bayes variants and run times.",
+    "file": "mining-report-algorithm-naivebayes-variants.png",
+    "cssWidth": 1080,
+    "cssHeight": 198
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "algorithm-naivebayes-confusion",
+    "caption": "Figure 7. Naive Bayes confusion matrix for its best CV-F1 variant (baseline).",
+    "file": "mining-report-algorithm-naivebayes-confusion.png",
+    "cssWidth": 796,
+    "cssHeight": 444.15625
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "algorithm-logistic-variants",
+    "caption": "Table 9. Logistic regression variants and run times.",
+    "file": "mining-report-algorithm-logistic-variants.png",
+    "cssWidth": 1080,
+    "cssHeight": 198
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "algorithm-logistic-confusion",
+    "caption": "Figure 8. Logistic regression confusion matrix for its best CV-F1 variant (SMOTE).",
+    "file": "mining-report-algorithm-logistic-confusion.png",
+    "cssWidth": 796,
+    "cssHeight": 444.15625
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "model-comparison-chart",
+    "caption": "Figure 9. Held-out F1 and PR-AUC by model variant. The bold label marks the best variant.",
+    "file": "mining-report-model-comparison-chart.png",
+    "cssWidth": 868,
+    "cssHeight": 484
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "elbow-wcss",
+    "caption": "Figure 10. WCSS across candidate k values; the selected k=4 is marked.",
+    "file": "mining-report-elbow-wcss.png",
+    "cssWidth": 426,
+    "cssHeight": 336
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "silhouette",
+    "caption": "Figure 11. Silhouette score across candidate k values; the selected k is marked. Sweep scores describe the candidate runs, not the final refit.",
+    "file": "mining-report-silhouette.png",
+    "cssWidth": 426,
+    "cssHeight": 336
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "centroids",
+    "caption": "Table 10. Centroid comparison for 4 client personas.",
+    "file": "mining-report-centroids.png",
+    "cssWidth": 836,
+    "cssHeight": 396
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "default-rules",
+    "caption": "Table 11. Default base conditions and their modifiers.",
+    "file": "mining-report-default-rules.png",
+    "cssWidth": 868,
+    "cssHeight": 1626
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "non-default-rules",
+    "caption": "Table 12. Non-default base conditions and their modifiers.",
+    "file": "mining-report-non-default-rules.png",
+    "cssWidth": 868,
+    "cssHeight": 930
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "anomalies",
+    "caption": "Table 13. 10 combined anomalies with the largest cluster-centroid distance.",
+    "file": "mining-report-anomalies.png",
+    "cssWidth": 836,
+    "cssHeight": 478
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "sequence-item-mapping",
+    "caption": "Table 14. Sequence item mapping used by GSP.",
+    "file": "mining-report-sequence-item-mapping.png",
+    "cssWidth": 836,
+    "cssHeight": 478
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "sequence-support",
+    "caption": "Figure 12. Support in each group for the top 5 default-associated patterns.",
+    "file": "mining-report-sequence-support.png",
+    "cssWidth": 836,
+    "cssHeight": 472
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "sequence-non-default",
+    "caption": "Table 15. Top 5 non-default-associated sequence patterns.",
+    "file": "mining-report-sequence-non-default.png",
+    "cssWidth": 836,
+    "cssHeight": 305
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "sequence-feature-experiment",
+    "caption": "Table 16. Base features compared with 10 sequence features selected inside each CV fold.",
+    "file": "mining-report-sequence-feature-experiment.png",
+    "cssWidth": 880,
+    "cssHeight": 232
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "quality-runtime",
+    "caption": "Figure 13. Held-out F1 against model build time. Point area represents prediction time per record.",
+    "file": "mining-report-quality-runtime.png",
+    "cssWidth": 868,
+    "cssHeight": 496
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "variant-runtime",
+    "caption": "Table 17. Build and prediction runtime for 10 variants.",
+    "file": "mining-report-variant-runtime.png",
+    "cssWidth": 836,
+    "cssHeight": 510
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "roc-curves",
+    "caption": "Figure 14. ROC curves for 4 canonical algorithms on the held-out test set (n = 5,993).",
+    "file": "mining-report-roc-curves.png",
+    "cssWidth": 426,
+    "cssHeight": 416
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "pr-curves",
+    "caption": "Figure 15. Precision-recall curves with the 22.1% minority-class prevalence baseline.",
+    "file": "mining-report-pr-curves.png",
+    "cssWidth": 426,
+    "cssHeight": 416
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "best-confusion",
+    "caption": "Figure 16. Confusion matrix for the selected Random forest + cost‑sensitive on the held-out test set.",
+    "file": "mining-report-best-confusion.png",
+    "cssWidth": 868,
+    "cssHeight": 534.4375
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "other-confusions",
+    "caption": "Figure 17. Confusion matrices for the other 9 evaluated variants.",
+    "file": "mining-report-other-confusions.png",
+    "cssWidth": 868,
+    "cssHeight": 736.5
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "appendix-models",
+    "caption": "Table 18. Complete model comparison.",
+    "file": "mining-report-appendix-models.png",
+    "cssWidth": 1230,
+    "cssHeight": 700
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "appendix-parameters",
+    "caption": "Table 19. Pipeline parameters.",
+    "file": "mining-report-appendix-parameters.png",
+    "cssWidth": 900,
+    "cssHeight": 3321
+  },
+  {
+    "route": "/mining-report",
+    "captionId": "executive-summary",
+    "caption": "2 Executive summary",
+    "file": "mining-report-executive-summary.png",
+    "cssWidth": 908,
+    "cssHeight": 787.1875
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-team",
+    "caption": "Table 1. Project team.",
+    "file": "report-paper-paper-team.png",
+    "cssWidth": 718.109375,
+    "cssHeight": 212
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-dataset",
+    "caption": "Table 2. Dataset summary.",
+    "file": "report-paper-paper-dataset.png",
+    "cssWidth": 678.109375,
+    "cssHeight": 249
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-preprocessing",
+    "caption": "Table 3. Preparation and split evidence (Steps 1-4).",
+    "file": "report-paper-paper-preprocessing.png",
+    "cssWidth": 678.109375,
+    "cssHeight": 511
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-algorithms",
+    "caption": "Table 4. Classification algorithms and key parameters.",
+    "file": "report-paper-paper-algorithms.png",
+    "cssWidth": 678.109375,
+    "cssHeight": 256
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-sequence-mapping",
+    "caption": "Table 5. Sequence item mapping used by GSP.",
+    "file": "report-paper-paper-sequence-mapping.png",
+    "cssWidth": 720,
+    "cssHeight": 478
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-sequence-support",
+    "caption": "Figure 1. Support in each group for the top 5 default-associated patterns.",
+    "file": "report-paper-paper-sequence-support.png",
+    "cssWidth": 646.109375,
+    "cssHeight": 472
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-sequence-non-default",
+    "caption": "Table 6. Top 5 non-default-associated sequence patterns.",
+    "file": "report-paper-paper-sequence-non-default.png",
+    "cssWidth": 760,
+    "cssHeight": 305
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-sequence-experiment",
+    "caption": "Table 7. Base features compared with 10 sequence features selected inside each CV fold.",
+    "file": "report-paper-paper-sequence-experiment.png",
+    "cssWidth": 880,
+    "cssHeight": 232
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-model-comparison",
+    "caption": "Table 8. Complete model comparison.",
+    "file": "report-paper-paper-model-comparison.png",
+    "cssWidth": 678.109375,
+    "cssHeight": 964
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-quality-runtime",
+    "caption": "Figure 2. Held-out F1 against model build time. Point area represents prediction time per record.",
+    "file": "report-paper-paper-quality-runtime.png",
+    "cssWidth": 678.109375,
+    "cssHeight": 496
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-variant-runtime",
+    "caption": "Table 9. Build and prediction runtime for 10 variants.",
+    "file": "report-paper-paper-variant-runtime.png",
+    "cssWidth": 678.109375,
+    "cssHeight": 558
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-roc-curves",
+    "caption": "Figure 3. ROC curves for 4 canonical algorithms on the held-out test set (n = 5,993).",
+    "file": "report-paper-paper-roc-curves.png",
+    "cssWidth": 331.046875,
+    "cssHeight": 456
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-pr-curves",
+    "caption": "Figure 4. Precision-recall curves with the 22.1% minority-class prevalence baseline.",
+    "file": "report-paper-paper-pr-curves.png",
+    "cssWidth": 331.0625,
+    "cssHeight": 456
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-best-confusion",
+    "caption": "Figure 5. Confusion matrix for the selected Random forest + cost‑sensitive on the held-out test set.",
+    "file": "report-paper-paper-best-confusion.png",
+    "cssWidth": 678.109375,
+    "cssHeight": 534.4375
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-other-confusions",
+    "caption": "Figure 6. Confusion matrices for the other 9 evaluated variants.",
+    "file": "report-paper-paper-other-confusions.png",
+    "cssWidth": 678.109375,
+    "cssHeight": 595.78125
+  },
+  {
+    "route": "/report/paper",
+    "captionId": "paper-parameters",
+    "caption": "Table 10. Classification parameters and timing fields.",
+    "file": "report-paper-paper-parameters.png",
+    "cssWidth": 678.109375,
+    "cssHeight": 550
+  }
+]

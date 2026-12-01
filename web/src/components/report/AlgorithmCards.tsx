@@ -1,7 +1,8 @@
 "use client";
 
+import { modelColor } from "@/lib/chart-theme";
 import { ConfusionMatrix } from "@/components/charts/ConfusionMatrix";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { formatInt, formatPct } from "@/lib/utils";
 import type { EvaluationVariant, MiningReport } from "@/types/api.types";
 import { EmptyEvidence, ReportDetails, ReportFigure, ReportTable } from "./ReportPrimitives";
@@ -39,7 +40,7 @@ export function AlgorithmCards({ report }: { report: MiningReport }) {
         Each card compares the variants of one classifier. CV metrics use the default class
         {split?.trainRatio == null ? " and the training split." : ` and the ${formatPct(split.trainRatio)} training split.`}
       </p>
-      <div className="space-y-6">
+      <div className="space-y-5">
         {ALGORITHMS.map((algorithm) => (
           <AlgorithmCard key={algorithm} algorithm={algorithm} variants={variants.filter((row) => normalizeAlgorithm(row.algo) === algorithm)} />
         ))}
@@ -59,10 +60,10 @@ function AlgorithmCard({ algorithm, variants }: { algorithm: (typeof ALGORITHMS)
   const copy = COPY[algorithm];
   const slug = algorithm.toLowerCase();
   return (
-    <Card className="break-inside-avoid">
+    <div className="break-inside-avoid rounded-control bg-muted/40">
       <CardContent className="space-y-4 p-5">
         <div>
-          <h4 className="font-semibold">{copy.name}</h4>
+          <h4 className="flex items-center gap-2 font-semibold"><span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: modelColor(algorithm) }} />{copy.name}</h4>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">{copy.method}</p>
           <p className="mt-1 text-xs font-medium">
             {baseline?.hyperparameters?.summary ?? baseline?.hyperparameters?.options ?? "n/a"}
@@ -78,7 +79,7 @@ function AlgorithmCard({ algorithm, variants }: { algorithm: (typeof ALGORITHMS)
                   {[
                     "Variant", "CV accuracy", "CV precision", "CV recall", "CV F1", "CV ROC-AUC",
                     "Holdout F1", "Holdout ROC-AUC", "Build", "CV time", "Predict", "Microseconds / row",
-                  ].map((label) => <th key={label} className="p-2 text-left">{label}</th>)}
+                  ].map((label) => <th key={label} className="table-head p-2 text-left">{label}</th>)}
                 </tr></thead>
                 <tbody>{variants.map((row) => <tr key={row.variant} className="border-b last:border-0">
                   <td className="p-2 font-medium">{variantLabel(row.variant)}</td>
@@ -94,7 +95,7 @@ function AlgorithmCard({ algorithm, variants }: { algorithm: (typeof ALGORITHMS)
               </table>
             </ReportTable>
             <ReportFigure id={`algorithm-${slug}-confusion`} caption={`${copy.name} confusion matrix for its best CV-F1 variant (${variantLabel(best?.variant)}).`}>
-              <div className="mx-auto max-w-xl rounded-lg border p-4">
+              <div className="mx-auto max-w-xl">
                 <ConfusionMatrix labels={best?.test?.confusionMatrix?.labels} matrix={best?.test?.confusionMatrix?.matrix} compact />
               </div>
             </ReportFigure>
@@ -102,7 +103,7 @@ function AlgorithmCard({ algorithm, variants }: { algorithm: (typeof ALGORITHMS)
           </>
         ) : <EmptyEvidence>No variants are available for {copy.name}.</EmptyEvidence>}
       </CardContent>
-    </Card>
+    </div>
   );
 }
 

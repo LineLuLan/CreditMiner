@@ -2,11 +2,13 @@
 
 import type { LucideIcon } from "lucide-react";
 import { AlertTriangle, Boxes, TrendingUp, UserMinus, Users } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { SoftChip } from "@/components/ui/soft-chip";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { CardContent } from "@/components/ui/card";
 import { useClusters } from "@/hooks/useClusters";
 import { useFacts } from "@/hooks/useFacts";
 import { formatInt, formatPct } from "@/lib/utils";
+import { formatMultiplier } from "@/lib/format";
 import type { EvaluationVariant, MiningReport } from "@/types/api.types";
 import { ReportDetails, ReportSection } from "./ReportPrimitives";
 import { DEFAULT_SELECTION_RULE } from "./report-copy";
@@ -67,15 +69,15 @@ export function ExecutiveSummary({ report }: { report: MiningReport }) {
       <ReportSection
         id="section-2"
         title="2 Executive summary"
-        takeaway={`${formatPct(defaultRate)} of clients defaulted the next month. Behavior, persona, and model results show where to review risk.`}
+        takeaway="Behavior, persona, and model results show where to review risk."
       >
-        <Card className="break-inside-avoid overflow-hidden border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card">
-          <CardContent className="space-y-5 p-5">
+        <div className="break-inside-avoid overflow-hidden rounded-control bg-muted/40">
+          <CardContent className="space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <Badge variant="secondary">CRISP-DM report</Badge>
+              <SoftChip>CRISP-DM report</SoftChip>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 items-start gap-3 xl:grid-cols-3">
               <SummaryMetric
                 icon={UserMinus}
                 label="Default rate"
@@ -88,18 +90,21 @@ export function ExecutiveSummary({ report }: { report: MiningReport }) {
               />
               <SummaryMetric
                 icon={Boxes}
+                className="max-sm:col-span-2"
                 label="Highest-default persona"
                 value={highestRisk ? formatPct(getFact("default-rate-cluster-" + highestRisk.clusterId).value ?? highestRisk.defaultRate) : "n/a"}
                 note={highestRisk ? `${highestRisk.displayName ?? highestRisk.personaName} - ${formatInt(personas.length)} personas` : "No persona"}
               />
               <SummaryMetric
                 icon={TrendingUp}
+                className="max-sm:col-span-2"
                 label="Top rule lift"
-                value={`${(report.summary?.topRuleLift ?? report.rules.maxLift).toFixed(2)}x`}
+                value={formatMultiplier(report.summary?.topRuleLift ?? report.rules.maxLift)}
                 note={`${formatInt(report.summary?.ruleCount ?? report.rules.totalRules)} rules${report.summary?.familyCount == null ? "" : ` in ${formatInt(report.summary.familyCount)} families`}`}
               />
               <SummaryMetric
                 icon={AlertTriangle}
+                className="max-sm:col-start-2 max-sm:row-start-2"
                 label="Anomalies"
                 value={formatInt(anomalyCount)}
                 note={
@@ -110,6 +115,7 @@ export function ExecutiveSummary({ report }: { report: MiningReport }) {
               />
               <SummaryMetric
                 icon={Users}
+                className="max-sm:col-span-2"
                 label="Clients"
                 value={formatInt(totalClients)}
                 note={`${report.clustering.bestK} personas`}
@@ -117,11 +123,11 @@ export function ExecutiveSummary({ report }: { report: MiningReport }) {
             </div>
 
             <p className="text-sm font-medium leading-6">{modelDeploymentStatement(report)}</p>
-            <div className="report-running-line border-t pt-3 text-xs text-muted-foreground">
+            <div className="report-running-line pt-3 text-xs text-muted-foreground">
               CreditMiner report. Generated {formatReportDate(report.generatedAt)}.
             </div>
           </CardContent>
-        </Card>
+        </div>
         {report.warnings.length > 0 ? (
           <ReportDetails label="Data warnings">
             <ul className="space-y-2">
@@ -144,51 +150,47 @@ function ModelScoreTile({ variant, fallback, f1, rocAuc }: {
     ["PR-AUC", variant?.test?.prAuc],
   ] as const;
   return (
-    <Card className="break-inside-avoid border-primary/30 shadow-sm">
-      <CardContent className="p-4">
-        <p className="text-xs font-medium text-muted-foreground">Best model</p>
-        <p className="mt-1 text-lg font-bold" title={modelLabel(variant?.algo ?? fallback, variant?.variant)}>
-          {modelLabel(variant?.algo ?? fallback, variant?.variant)}
-        </p>
-        <div className="mt-3 flex items-center justify-between gap-2">
-          {scores.map(([label, score]) => (
-            <ScoreRing key={label} label={label} score={score} />
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+    <KpiCard
+      icon={<TrendingUp aria-hidden />}
+      label="Best model"
+      value={<span className="block text-lg leading-6">{modelLabel(variant?.algo ?? fallback, variant?.variant)}</span>}
+      className="break-inside-avoid rounded-[var(--radius-control)] bg-transparent p-4 shadow-none max-sm:col-span-2 max-sm:row-start-1"
+      footnote={<div className="flex items-center justify-between gap-2">
+        {scores.map(([label, score]) => <ScoreRing key={label} label={label} score={score} />)}
+      </div>}
+    />
   );
 }
 
 function ScoreRing({ label, score }: { label: string; score?: number | null }) {
-  const radius = 18;
+  const radius = 22;
   const circumference = 2 * Math.PI * radius;
   const bounded = Math.min(Math.max(score ?? 0, 0), 1);
   return (
     <div className="min-w-0 text-center">
-      <div className="relative mx-auto h-12 w-12" aria-label={`${label} ${formatScore(score)}`}>
-        <svg viewBox="0 0 48 48" className="h-12 w-12 -rotate-90" aria-hidden="true">
+      <div className="relative mx-auto h-14 w-14" aria-label={`${label} ${formatScore(score)}`}>
+        <svg viewBox="0 0 56 56" className="h-14 w-14 -rotate-90" aria-hidden="true">
           <circle
-            cx="24"
-            cy="24"
+            cx="28"
+            cy="28"
             r={radius}
             fill="none"
             stroke="hsl(var(--muted))"
-            strokeWidth="5"
+            strokeWidth="4"
           />
           <circle
-            cx="24"
-            cy="24"
+            cx="28"
+            cy="28"
             r={radius}
             fill="none"
             stroke="hsl(var(--primary))"
-            strokeWidth="5"
+            strokeWidth="4"
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - bounded)}
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold tabular-nums">
+        <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold tabular-nums">
           {score == null ? "n/a" : formatPct(score, 1)}
         </span>
       </div>
@@ -202,25 +204,17 @@ function SummaryMetric({
   label,
   value,
   note,
+  className = "",
 }: {
   icon: LucideIcon;
   label: string;
   value: string;
   note?: string;
+  className?: string;
 }) {
   return (
-    <Card className="break-inside-avoid shadow-sm">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
-        </div>
-        <p className="mt-2 truncate text-3xl font-bold tabular-nums" title={value}>
-          {value}
-        </p>
-        {note ? <p className="mt-1 truncate text-xs text-muted-foreground">{note}</p> : null}
-      </CardContent>
-    </Card>
+    <KpiCard icon={<Icon aria-hidden />} label={label} value={value} footnote={note}
+      className={`break-inside-avoid rounded-[var(--radius-control)] bg-transparent p-4 shadow-none ${className}`} />
   );
 }
 

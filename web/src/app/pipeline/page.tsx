@@ -6,29 +6,31 @@ import {
   BarChart3,
   Boxes,
   Database,
+  ChevronDown,
   Filter,
   GitBranch,
   SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
+import { SoftChip } from "@/components/ui/soft-chip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DataChip } from "@/components/ui/data-chip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMiningReport } from "@/hooks/useMiningReport";
 import { formatInt, formatPct } from "@/lib/format";
 import type { MiningReport } from "@/types/api.types";
+import { modelLabel } from "@/components/report/model-labels";
 
 export default function PipelinePage() {
   const { data, isLoading, error } = useMiningReport();
 
   return (
     <div className="methodology-page flex min-w-0 flex-col">
-      <Header title="Methodology" />
-      <div className="min-w-0 flex-1 space-y-5 p-4 xl:p-5">
+      <Header />
+      <div className="min-w-0 flex-1 space-y-5 p-4 pt-3 sm:p-5 sm:pt-4">
         {isLoading ? <><Skeleton className="h-48" /><Skeleton className="h-[520px]" /></> : error ? (
-          <Card className="border-danger/50"><CardContent className="flex gap-2 p-5 text-sm text-danger"><AlertCircle className="h-4 w-4" aria-hidden />{(error as { message?: string }).message ?? "Methodology unavailable"}</CardContent></Card>
+          <Card className="border border-dashed border-danger/50"><CardContent className="flex gap-2 p-5 text-sm text-danger"><AlertCircle className="h-4 w-4" aria-hidden />{(error as { message?: string }).message ?? "Methodology unavailable"}</CardContent></Card>
         ) : data ? <Methodology report={data} /> : null}
       </div>
     </div>
@@ -46,7 +48,6 @@ function Methodology({ report }: { report: MiningReport }) {
   const variants = evaluation?.variants ?? [];
   const bestModel = evaluation?.bestVariant?.algo ?? report.classification.bestModel;
   const bestVariant = evaluation?.bestVariant?.variant ?? report.classification.bestVariant;
-  const bestVariantLabel = bestVariant === "cost" ? "cost-sensitive" : bestVariant;
   const phases: PhaseProps[] = [
     {
       number: 1,
@@ -73,8 +74,8 @@ function Methodology({ report }: { report: MiningReport }) {
       number: 5,
       icon: BarChart3,
       title: "Classify",
-      sentence: "Evaluate ten Weka model variants with cross-validation and holdout data.",
-      chips: [["Variants", formatInt(variants.length)], ["Best", `${bestModel} (${bestVariantLabel})`]],
+      sentence: `Evaluate ${formatInt(variants.length)} Weka model variants with cross-validation and holdout data.`,
+      chips: [["Variants", formatInt(variants.length)], ["Best", modelLabel(bestModel, bestVariant)]],
     },
     {
       number: 6,
@@ -101,29 +102,30 @@ function Methodology({ report }: { report: MiningReport }) {
 
   return (
     <>
-      <Card className="overflow-hidden border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card">
-        <CardContent className="space-y-3 p-5">
-          <Badge variant="outline" className="bg-muted">Data mining pipeline</Badge>
-          <h1 className="text-2xl font-bold tracking-tight">From UCI data to a default decision</h1>
-          <p className="max-w-3xl text-sm text-muted-foreground">
-            UCI Machine Learning Repository, dataset 350 (Yeh &amp; Lien, 2009), 30,000 clients, Taiwan, April-September 2005.
-          </p>
-        </CardContent>
-      </Card>
+      <PageHeader
+        title="From UCI data to a default decision"
+        subtitle="UCI Machine Learning Repository, dataset 350 (Yeh & Lien, 2009), Taiwan, April-September 2005."
+        controls={<SoftChip tone="primary">Data mining pipeline</SoftChip>}
+      />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {phases.map((phase, index) => <Phase key={phase.number} {...phase} step={index + 1} />)}
-      </div>
+      <ol className="space-y-5" aria-label="Data mining steps">
+        {phases.map((phase, index) => <li key={phase.number} className="relative">
+          {index < phases.length - 1 ? <span aria-hidden className="absolute -bottom-5 left-10 hidden h-5 w-px bg-border lg:block" /> : null}
+          <Phase {...phase} step={index + 1} />
+        </li>)}
+      </ol>
 
-      <details className="rounded-lg border bg-card">
-        <summary className="min-h-11 cursor-pointer list-none px-4 py-3 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Model hyperparameters</summary>
-        <div className="overflow-x-auto border-t">
+      <Card className="p-5">
+      <details className="group overflow-hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden"><span className="grid h-10 w-10 place-items-center rounded-control bg-primary-100 text-primary"><SlidersHorizontal className="h-5 w-5" aria-hidden /></span>Model hyperparameters<ChevronDown className="ml-auto h-4 w-4 shrink-0 text-muted-foreground motion-safe:transition-transform group-open:rotate-180" aria-hidden /></summary>
+        <div className="overflow-x-auto">
           <table className="w-full min-w-[36rem] text-sm">
-            <thead><tr className="border-b bg-muted/30 text-left text-muted-foreground"><th className="px-4 py-2 font-medium">Model</th><th className="px-4 py-2 font-medium">Variant</th><th className="px-4 py-2 font-medium">Parameters</th></tr></thead>
+            <thead><tr className="border-b bg-muted/20 text-left text-[11px] uppercase tracking-[0.06em] text-muted-foreground"><th className="px-4 py-2 font-medium">Model</th><th className="px-4 py-2 font-medium">Variant</th><th className="px-4 py-2 font-medium">Parameters</th></tr></thead>
             <tbody>{variants.map((row, index) => <tr key={`${row.algo ?? "model"}-${row.variant ?? index}`} className="border-b last:border-0"><td className="px-4 py-2 font-medium">{row.algo ?? "Model"}</td><td className="px-4 py-2">{row.variant ?? "Variant"}</td><td className="px-4 py-2 text-muted-foreground">{row.hyperparameters?.summary ?? row.hyperparameters?.options ?? "Not available"}</td></tr>)}</tbody>
           </table>
         </div>
       </details>
+      </Card>
     </>
   );
 }
@@ -138,9 +140,9 @@ interface PhaseProps {
 
 function Phase({ step, icon: Icon, title, sentence, chips }: PhaseProps & { step: number }) {
   return (
-    <Card className="min-w-0 break-inside-avoid">
-      <CardHeader className="pb-3"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="h-5 w-5" aria-hidden /></span><div className="min-w-0"><div className="mb-1 flex flex-wrap items-center gap-2"><span className="text-xs font-medium text-muted-foreground">Step {formatInt(step)}</span></div><CardTitle className="text-base">{title}</CardTitle></div></div></CardHeader>
-      <CardContent className="space-y-4"><p className="text-sm">{sentence}</p><div className="flex flex-wrap gap-2">{chips.map(([label, chipValue]) => <DataChip key={`${label}-${chipValue}`} label={label} value={chipValue} />)}</div><Link href="/mining-report" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">View evidence</Link></CardContent>
+    <Card className="min-w-0 break-inside-avoid lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <CardHeader><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-control bg-primary-100 text-primary"><Icon className="h-5 w-5" aria-hidden /></span><div className="min-w-0"><div className="mb-1 flex flex-wrap items-center gap-2"><span className="text-xs font-medium text-muted-foreground">Step {formatInt(step)}</span></div><CardTitle className="text-base">{title}</CardTitle></div></div></CardHeader>
+      <CardContent className="space-y-4 lg:pt-5"><p className="text-sm">{sentence}</p><div className="flex flex-wrap items-center gap-2">{chips.map(([label, chipValue]) => <SoftChip key={`${label}-${chipValue}`} tone="primary"><span className="text-muted-foreground">{label}</span><span className="tabular-nums">{chipValue}</span></SoftChip>)}<Link href="/mining-report" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">View evidence</Link></div></CardContent>
     </Card>
   );
 }

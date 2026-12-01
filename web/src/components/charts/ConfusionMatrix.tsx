@@ -66,18 +66,17 @@ export function ConfusionMatrix({ labels, matrix, compact = false, title }: Conf
                 <div
                   key={`${rowIndex}-${columnIndex}`}
                   className={cn(
-                    "flex aspect-[1.35] min-w-0 flex-col items-center justify-center rounded border text-center tabular-nums",
+                    "flex aspect-[1.35] min-w-0 flex-col items-center justify-center rounded text-center tabular-nums",
                     compact ? "p-1" : "p-3",
                   )}
                   style={{
-                    backgroundColor: `hsl(var(--primary) / ${0.08 + (value / max) * 0.62})`,
-                    borderColor: "hsl(var(--primary) / 0.25)",
+                    backgroundColor: value === 0 ? "hsl(var(--primary-100))" : `color-mix(in srgb, hsl(var(--primary-200)), hsl(var(--primary)) ${(value / max) * 100}%)`,
                   }}
                 >
-                  <span className={cn("font-bold", compact ? "text-xs" : "text-lg")}>
+                  <span className={cn("rounded-sm bg-card px-1 font-bold text-foreground", compact ? "text-xs" : "text-lg")}>
                     {formatCount(value)}
                   </span>
-                  <span className={cn("text-muted-foreground", compact ? "text-[9px]" : "text-xs")}>
+                  <span className={cn("rounded-sm bg-card px-1 text-muted-foreground", compact ? "text-[9px]" : "text-xs")}>
                     {formatPct1(ratio)}
                   </span>
                 </div>

@@ -143,7 +143,7 @@
     "title": "Delaying personas hold most defaults",
     "headline": {
       "value": "61.5%",
-      "label": "of defaults come from the 30.5% of clients who delay",
+      "label": "Share of defaults from the 30.5% of clients who delay",
       "factId": "share-of-defaults-delayers"
     },
     "lift": "",

@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import {
-  CHART_AXIS_TICK,
+  CHART_AXIS_TICK, CHART_GRID_PROPS,
   CHART_SEMANTIC,
   CHART_TOOLTIP_PROPS,
 } from "@/components/charts/chart-theme";
@@ -36,11 +36,11 @@ export function ElbowChart({
     <div className="report-chart h-72 w-full" role="img" aria-label={`${label} by cluster count`}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 28, right: 24, bottom: 10, left: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" />
+          <CartesianGrid {...CHART_GRID_PROPS} />
           <XAxis
             dataKey="k"
             tick={CHART_AXIS_TICK}
-            label={{ value: "Clusters (k)", position: "insideBottom", offset: -6 }}
+            label={{ value: "Clusters (k)", fill: "hsl(var(--muted-foreground))", position: "insideBottom", offset: -6 }}
           />
           <YAxis tick={CHART_AXIS_TICK} domain={["auto", "auto"]} width={58} />
           <Tooltip

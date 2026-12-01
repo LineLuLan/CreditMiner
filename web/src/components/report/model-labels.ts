@@ -9,7 +9,7 @@ const MODEL_LABELS: Record<string, string> = {
 
 const VARIANT_LABELS: Record<string, string> = {
   smote: "SMOTE",
-  cost: "cost-sensitive",
+  cost: "cost\u2011sensitive",
   baseline: "baseline",
   canonical: "deployed",
 };

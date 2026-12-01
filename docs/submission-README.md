@@ -1,12 +1,13 @@
 # CreditMiner - Credit Card Default Prediction and Repayment-Pattern Mining
 
-IT160IU Data Mining. Team details match the academic report; placeholders must be confirmed before submission.
+IT160IU Data Mining. The fourth member's student ID is pending.
 
-| Member | Full name | Student ID | Role |
-| --- | --- | --- | --- |
-| Leader | Tran Nam Anh | ITDSIU23030 | Team leader |
-| Member 2 | [Full name] | [Student ID] | [Role] |
-| Member 3 | [Full name] | [Student ID] | [Role] |
+| Full name | Student ID | Role |
+| --- | --- | --- |
+| Tr&#7847;n Nam Anh | ITDSIU23030 | Leader |
+| Nguy&#7877;n &#272;&#7913;c H&#7843;i | ITDSIU23006 | Member |
+| &#272;&#259;ng Minh Ph&#225;t | ITDSIU23017 | Member |
+| T&#259;ng Nghi&#7879;p Tu&#7845;n | [Student ID] | Member |
 
 ## Contents and requirements
 

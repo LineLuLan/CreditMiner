@@ -14,6 +14,10 @@ const sample = (name) => JSON.parse(readFileSync(resolve(root, `../.api-samples/
 const cache = new Map();
 let report = sample("mining-report");
 const mocks = {
+  recharts: {
+    ...require("recharts"),
+    ResponsiveContainer: ({ children, height }) => React.cloneElement(children, { width: 560, height: typeof height === "number" ? height : 300 }),
+  },
   "next/navigation": { usePathname: () => "/rules" },
   "@/hooks/useRules": { useRuleFamilies: (category) => ({ data: sample(category === "default" ? "rules-families-default" : "rules-families-nondefault") }) },
   "@/hooks/useMiningReport": { useMiningReport: () => ({ data: report }) },
@@ -45,6 +49,7 @@ const render = (file, name, props = {}) => renderToStaticMarkup(React.createElem
 const evidence = "components/rules/RuleEvidence.tsx";
 const tables = "components/report/RulesAndAnomalySections.tsx";
 const text = (html) => html.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&").replaceAll("&lt;", "<").replaceAll("&gt;", ">");
+const chartLabels = (html) => text([...html.matchAll(/aria-label="([^"]+)"/g)].map((match) => match[1]).join("\n"));
 function assertOrder(markup, names) {
   const positions = names.map((name) => markup.indexOf(name));
   assert.ok(positions.every((position) => position >= 0), `Missing names: ${names}`);
@@ -58,7 +63,7 @@ test("API support order renders in descending base lift in both outcomes and rep
     const original = structuredClone(families);
     const ranked = families.filter((family) => family.baseRule).sort((a, b) => b.baseRule.lift - a.baseRule.lift);
     const names = ranked.map((family) => shortRuleName(family.baseRule));
-    assertOrder(text(render(evidence, "FamilyChart", { families, outcome, baseline: .22 })), names);
+    assertOrder(chartLabels(render(evidence, "FamilyChart", { families, outcome, baseline: .22 })), names);
     for (const withModifiers of [true, false]) {
       const rows = families.filter((family) => family.baseRule).map((family) => ({ ...family,
         modifiers: withModifiers ? [{ ...families.find((item) => item.modifiers.length).modifiers[0], label: "Modifier" }] : [],
@@ -81,7 +86,7 @@ test("non-default tab renders its ranking chart in lift order", () => {
     const { shortRuleName } = load(resolve(root, "lib/rules-format.ts"));
     const families = sample("rules-families-nondefault").families;
     const names = families.filter((family) => family.baseRule).sort((a, b) => b.baseRule.lift - a.baseRule.lift).map((family) => shortRuleName(family.baseRule));
-    assertOrder(text(markup.split("Base conditions ranked")[1].split("Condition ladders")[0]), names);
+    assertOrder(chartLabels(markup.split("Base conditions ranked")[1].split("Condition ladders")[0]), names);
   } finally { React.useState = originalUseState; }
 });
 
@@ -136,7 +141,7 @@ test("anomalies show matched persona names and unknown-id fallback", () => {
 
 test("overview priority labels use consistent rate and share grammar", () => {
   const markup = text(render("app/page.tsx", "default"));
-  for (const label of ["default rate when 2+ months late on the latest statement", "default rate when late in 3+ of the last 6 months", "share of defaults held by the delaying personas"]) {
+  for (const label of ["Default rate when late in 3+ of the last 6 months", "Share of defaults held by the delaying personas", "Default rate in the engineered High risk tier"]) {
     assert.ok(markup.includes(label), label);
   }
 });

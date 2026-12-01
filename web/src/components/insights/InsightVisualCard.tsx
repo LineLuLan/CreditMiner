@@ -13,12 +13,15 @@ import {
   YAxis,
 } from "recharts";
 import { CHART_AXIS_TICK, CHART_SEMANTIC } from "@/components/charts/chart-theme";
-import { Badge } from "@/components/ui/badge";
+import { Activity, Info, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SoftChip } from "@/components/ui/soft-chip";
 import { FactsProvider, FactValue } from "@/components/charts/FactValue";
 import { useFacts } from "@/hooks/useFacts";
 import { evidenceFactIds, insightFactId } from "@/lib/facts";
-import { formatCount, formatDecimal, formatPct1 } from "@/lib/format";
+import { CHART_GRID_PROPS, valueLabelContent, portfolioBaselineLabel } from "@/lib/chart-theme";
+import { formatCount, formatDecimal, formatPct1, sentenceCase } from "@/lib/format";
+import { multiplierTone } from "@/lib/risk-direction";
 import { cn } from "@/lib/utils";
 import { INSIGHT_CATEGORY_LABELS } from "@/lib/constants";
 import type { Insight, InsightVisual, InsightVisualBar } from "@/types/api.types";
@@ -47,10 +50,13 @@ export function InsightVisualCard({
   const headline = fact.value === null ? "n/a" : fact.unit === "points" ? `${formatDecimal(fact.value, 1)}-pt spread` : formatPct1(fact.value);
   const axisLabel = visual?.axis.includes("PAY_1")
     ? "Repayment status on the latest statement (September 2005)"
-    : visual?.axis;
+    : visual?.bars.some((bar) => /^Q\d+:\s*.*NT\$/.test(bar.label)) && !visual.axis.includes("NT$")
+      ? `${visual.axis} (NT$)`
+      : visual?.axis;
   const chartMax = visual
     ? Math.max(1, visual.baseline?.value ?? 0, ...visual.bars.map((bar) => bar.value)) * 1.24
     : 1;
+  const CategoryIcon = insight.category === "driver" ? Activity : insight.category === "segment" ? Users : Info;
   const highlightedLabels = visual?.bars
     .filter((bar) => bar.highlight)
     .map((bar) => bar.label)
@@ -65,42 +71,39 @@ export function InsightVisualCard({
 
   return (
     <FactsProvider sources={sources}>
-    <Card className={cn("insight-card flex h-full min-w-0 flex-col break-inside-avoid overflow-hidden", className)}>
-      <CardHeader className="space-y-3 pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge
-            variant={
-              insight.category === "driver"
-                ? "danger"
-                : insight.category === "segment"
-                  ? "secondary"
-                  : "outline"
-            }
-          >
-            {INSIGHT_CATEGORY_LABELS[insight.category]}
-          </Badge>
-          <Badge variant="outline">Priority {insight.priority}</Badge>
-          {visual?.lift?.trim() && fact.multiplier !== null ? <Badge className="ml-auto"><FactValue id={factId} format="multiplier" /></Badge> : null}
+    <Card className={cn("insight-card flex min-w-0 self-start flex-col break-inside-avoid overflow-hidden", className)}>
+      <CardHeader className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className={cn(
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+            insight.category === "driver" ? "bg-danger/10 text-danger" : insight.category === "segment" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+          )}>
+            <CategoryIcon className="h-5 w-5" aria-hidden />
+          </span>
+          <span className="flex-1 text-[13px] font-medium text-muted-foreground">{INSIGHT_CATEGORY_LABELS[insight.category]}</span>
+          <SoftChip tone="neutral">Priority {insight.priority}</SoftChip>
+          {visual?.lift?.trim() && fact.multiplier !== null ? <SoftChip tone={multiplierTone(fact.multiplier)}><FactValue id={factId} format="multiplier" /></SoftChip> : null}
         </div>
-        <CardTitle className="text-lg leading-snug">{insight.title}</CardTitle>
+        <CardTitle className="card-title leading-snug">{insight.title}</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-4">
+      <CardContent className="flex flex-col gap-4">
         {visual || fact.value !== null ? (
           <>
-            <div className="flex flex-wrap items-end gap-3 border-l-4 border-primary pl-4">
-              <p className="shrink-0 text-4xl font-bold tracking-tight tabular-nums">
-                <FactValue id={factId} format={fact.unit === "points" ? (value) => `${formatDecimal(value, 1)}-pt spread` : undefined} />
+            <div className="space-y-3">
+              <p className="text-[13px] leading-5 text-muted-foreground">
+                {sentenceCase(visual?.headline.label ?? fact.label)}
               </p>
-              <p className="pb-1 text-sm leading-5 text-muted-foreground">
-                {visual?.headline.label ?? fact.label}
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="kpi-value">
+                  <FactValue id={factId} format={fact.unit === "points" ? (value) => `${formatDecimal(value, 1)}-pt spread` : undefined} />
+                </p>
+              </div>
             </div>
             {visual && visual.bars.length > 0 ? (
               <div>
                 <p className="mb-2 text-xs font-medium text-muted-foreground">{axisLabel}</p>
                 <div
-                  className="min-w-0"
-                  style={{ height: Math.min(320, Math.max(160, visual.bars.length * 24 + 48)) }}
+                  className="h-80 min-w-0"
                   role="img"
                   aria-label={[
                     axisLabel,
@@ -115,9 +118,9 @@ export function InsightVisualCard({
                     <BarChart
                       data={visual.bars}
                       layout="vertical"
-                      margin={{ top: 22, right: 52, left: 0, bottom: 4 }}
+                      margin={{ top: 32, right: 52, left: 0, bottom: 4 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                      <CartesianGrid {...CHART_GRID_PROPS} />
                       <XAxis type="number" domain={[0, chartMax]} hide />
                       <YAxis
                         type="category"
@@ -143,31 +146,24 @@ export function InsightVisualCard({
                           x={visual.baseline.value}
                           stroke={CHART_SEMANTIC.baseline}
                           strokeDasharray="5 4"
-                          label={{
-                            value: visual.baseline.label,
-                            position: "top",
-                            fill: "hsl(var(--muted-foreground))",
-                            fontSize: 10,
-                          }}
+                          label={{ ...(visual.unit.startsWith("%")
+                            ? portfolioBaselineLabel(visual.baseline.value / 100)
+                            : { value: visual.baseline.label, position: "top" as const, fontSize: 11, fill: "hsl(var(--muted-foreground))" }), offset: 14 }}
                         />
                       ) : null}
-                      <Bar fill={CHART_SEMANTIC.danger} dataKey="value" radius={[0, 4, 4, 0]} isAnimationActive={false}>
-                        {visual.bars.map((bar) => (
-                          <Cell
-                            key={bar.label}
-                            fill={
-                              bar.highlight
-                                ? CHART_SEMANTIC.danger
-                                : CHART_SEMANTIC.neutral
-                            }
-                          />
-                        ))}
+                      <Bar fill={CHART_SEMANTIC.danger} dataKey="value" radius={[0, 6, 6, 0]} maxBarSize={24} isAnimationActive={false}>
+                        {visual.bars.map((bar) => {
+                          const color = bar.highlight ? CHART_SEMANTIC.danger : CHART_SEMANTIC.neutral;
+                          return (
+                            <Cell
+                              key={bar.label}
+                              fill={color}
+                            />
+                          );
+                        })}
                         <LabelList
                           dataKey="value"
-                          position="right"
-                          fill="hsl(var(--foreground))"
-                          fontSize={11}
-                          formatter={(value: number) => formatBarValue(value, visual.unit)}
+                          content={valueLabelContent({ horizontal: true, formatter: (value) => formatBarValue(Number(value), visual.unit) })}
                         />
                       </Bar>
                     </BarChart>
@@ -188,7 +184,7 @@ export function InsightVisualCard({
           onToggle={(event) => onDetailsToggle?.(event.currentTarget.open)}
           className="insight-details group mt-auto"
         >
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-[10px] border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none">
             Details
           </summary>
           <div className="mt-3 space-y-3 rounded-lg bg-muted/35 p-4 text-sm leading-6">
@@ -234,7 +230,7 @@ function InsightChartTooltip({
   if (!active || !bar) return null;
 
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg">
+    <div className="rounded-lg bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg">
       <p className="font-semibold">{bar.label}</p>
       <p className="mt-1">
         {formatBarValue(bar.value, unit)}, n={formatCount(bar.n)}

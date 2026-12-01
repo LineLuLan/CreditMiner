@@ -56,14 +56,15 @@ export function insightFactId(insight: Pick<Insight, "title" | "insightId"> & Pa
   return INSIGHT_FACTS[insight.title] ?? evidenceFactIds(insight.evidence ?? "")[0] ?? `insight-${insight.insightId}`;
 }
 
+// Wave 8: the hero card already carries late2-sep-default-rate, so the priority row shows three other signals.
 export const OVERVIEW_SIGNAL_IDS = [
-  "late2-sep-default-rate", "late3plus-6m-default-rate", "share-of-defaults-delayers",
+  "late3plus-6m-default-rate", "share-of-defaults-delayers", "default-rate-risk-tier-high",
 ] as const;
 
 export const OVERVIEW_SIGNAL_LABELS: Record<(typeof OVERVIEW_SIGNAL_IDS)[number], string> = {
-  "late2-sep-default-rate": "default rate when 2+ months late on the latest statement",
-  "late3plus-6m-default-rate": "default rate when late in 3+ of the last 6 months",
-  "share-of-defaults-delayers": "share of defaults held by the delaying personas",
+  "late3plus-6m-default-rate": "Default rate when late in 3+ of the last 6 months",
+  "share-of-defaults-delayers": "Share of defaults held by the delaying personas",
+  "default-rate-risk-tier-high": "Default rate in the engineered High risk tier",
 };
 
 const CATALOGUE_IDS: Record<string, string> = {

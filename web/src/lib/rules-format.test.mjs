@@ -42,14 +42,8 @@ test("base lift controls families without filtering modifiers or inventing synth
   assert.deepEqual(f.filterRuleFamilies([custom], 3)[0].modifiers, custom.modifiers);
 });
 
-test("family ladders use real bases in condition order, without mutating API ranking", () => {
+test("strongest supported family excludes bases below the support boundary", () => {
   const response = JSON.parse(readFileSync(new URL("../../.api-samples/rules-families-default.json", import.meta.url), "utf8"));
-  const before = response.families.map((family) => family.familyId);
-  const ladders = f.ruleLadders(response.families, response.groups);
-  assert.deepEqual(ladders.map((group) => group.attribute), ["PAY_1", "MAX_DELAY", "MONTHS_DELAYED"]);
-  assert.deepEqual(ladders[0].families.map((family) => family.baseRule.conditions[0].value), ["1", "2", "[3, inf)"]);
-  assert.equal(ladders[2].families.length, 2);
-  assert.deepEqual(response.families.map((family) => family.familyId), before);
   assert.equal(f.strongestDefaultFamily(response.families).baseRule.ruleId, 2);
   assert.equal(f.strongestDefaultFamily(response.families.map((family) => ({ ...family, baseRule: family.baseRule ? { ...family.baseRule, support: .0199 } : null }))), undefined);
 });

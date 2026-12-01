@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { CalendarClock, Receipt, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import type {
   FieldErrors,
   UseFormRegister,
@@ -92,7 +93,7 @@ export function PredictFields({
   return (
     <>
       <Card>
-        <CardHeader><CardTitle className="text-base">Profile</CardTitle></CardHeader>
+        <FormSectionHeader icon={UserRound} title="Profile" />
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Credit limit (NT$)" error={errors.limitBal?.message}>
             <PredictMoneyInput value={watch("limitBal")} onValueChange={(value) => setValue("limitBal", value, { shouldValidate: true, shouldDirty: true })} />
@@ -122,7 +123,7 @@ export function PredictFields({
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Repayment status</CardTitle></CardHeader>
+        <FormSectionHeader icon={CalendarClock} title="Repayment status" />
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {STATUS_FIELDS.map((field) => (
             <Field key={field.name} label={field.label} error={errors[field.name]?.message}>
@@ -151,7 +152,7 @@ function AmountFields({ title, fields, watch, setValue, errors, allowNegative = 
 }) {
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">{title} (NT$)</CardTitle></CardHeader>
+      <FormSectionHeader icon={allowNegative ? Receipt : Wallet} title={`${title} (NT$)`} />
       <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map((field) => (
           <Field key={field.name} label={field.label} error={errors[field.name]?.message}>
@@ -161,6 +162,13 @@ function AmountFields({ title, fields, watch, setValue, errors, allowNegative = 
       </CardContent>
     </Card>
   );
+}
+
+function FormSectionHeader({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
+  return <CardHeader><CardTitle className="flex items-center gap-3 text-base">
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-primary-100 text-primary"><Icon className="h-5 w-5" aria-hidden /></span>
+    {title}
+  </CardTitle></CardHeader>;
 }
 
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactElement }) {

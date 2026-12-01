@@ -2,7 +2,6 @@
 
 import {
   CartesianGrid,
-  LabelList,
   ResponsiveContainer,
   Scatter,
   ScatterChart,
@@ -12,11 +11,12 @@ import {
   ZAxis,
 } from "recharts";
 import {
-  CHART_AXIS_TICK,
-  CHART_COLORS,
+  CHART_AXIS_TICK, CHART_GRID_PROPS,
   CHART_TOOLTIP_PROPS,
 } from "@/components/charts/chart-theme";
-import { Card, CardContent } from "@/components/ui/card";
+import { modelPoint } from "@/lib/chart-theme";
+import { ModelLegend } from "./ModelLegend";
+import { CardContent } from "@/components/ui/card";
 import { formatInt, formatPct } from "@/lib/utils";
 import type { EvaluationVariant } from "@/types/api.types";
 import { EmptyEvidence, ReportDetails, ReportFigure, ReportTable } from "./ReportPrimitives";
@@ -44,11 +44,22 @@ export function RuntimeAnalysis({
       testF1: variant.test?.f1Default ?? 0,
       predictMicrosPerRecord: variant.predictMicrosPerRecord ?? 0,
       label: modelLabel(variant.algo, variant.variant),
+      algo: variant.algo,
+      variant: variant.variant,
       bestLabel:
         variant.algo === best?.algo && variant.variant === best?.variant
           ? `Best: ${modelLabel(variant.algo, variant.variant)}`
           : "",
     }));
+  // Intent: protect edge markers and use round ticks on the shared web/paper log axis.
+  // Status: complete; next: retain data-driven bounds; blockers: none; confidence: range tests.
+  const times = points.map((point) => point.buildTimeMs);
+  const lowerPower = Math.floor(Math.log10(Math.min(...times) / 1.5));
+  const upperPower = Math.ceil(Math.log10(Math.max(...times) * 1.5));
+  const ticks = points.length
+    ? Array.from({ length: upperPower - lowerPower + 1 }, (_, index) => 10 ** (lowerPower + index))
+    : [];
+  const bestLabel = points.find((point) => point.bestLabel)?.bestLabel;
 
   return (
     <div className="space-y-5">
@@ -57,7 +68,7 @@ export function RuntimeAnalysis({
         caption="Held-out F1 against model build time. Point area represents prediction time per record."
       >
         {points.length ? (
-          <Card>
+          <div className="rounded-control bg-transparent">
             <CardContent className="p-3">
               <div
                 className="report-chart h-[360px] w-full"
@@ -66,16 +77,17 @@ export function RuntimeAnalysis({
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <ScatterChart margin={{ top: 28, right: 34, bottom: 20, left: 12 }}>
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid {...CHART_GRID_PROPS} />
                     <XAxis
                       type="number"
                       dataKey="buildTimeMs"
                       name="Build time"
                       scale="log"
-                      domain={["dataMin", "dataMax"]}
+                      domain={[ticks[0], ticks[ticks.length - 1]]}
+                      ticks={ticks}
                       tick={CHART_AXIS_TICK}
                       tickFormatter={compactTime}
-                      label={{ value: "Build time (log scale)", position: "insideBottom", offset: -12 }}
+                      label={{ value: "Build time (log scale)", fill: "hsl(var(--muted-foreground))", position: "insideBottom", offset: -12 }}
                     />
                     <YAxis
                       type="number"
@@ -98,20 +110,14 @@ export function RuntimeAnalysis({
                       formatter={(value: number, name: string) => [formatRuntimeValue(value, name), name]}
                       labelFormatter={(_, payload) => payload[0]?.payload.label ?? "Variant"}
                     />
-                    <Scatter data={points} fill={CHART_COLORS[0]} isAnimationActive={false}>
-                      <LabelList
-                        dataKey="bestLabel"
-                        position="top"
-                        fill="hsl(var(--foreground))"
-                        fontSize={10}
-                        fontWeight={600}
-                      />
-                    </Scatter>
+                    <Scatter data={points} shape={modelPoint} isAnimationActive={false} />
                   </ScatterChart>
                 </ResponsiveContainer>
               </div>
+              {bestLabel ? <p className="text-xs font-semibold whitespace-nowrap">{bestLabel}</p> : null}
+              <ModelLegend models={points} points />
             </CardContent>
-          </Card>
+          </div>
         ) : (
           <EmptyEvidence>Model runtime evidence is unavailable.</EmptyEvidence>
         )}
@@ -127,12 +133,12 @@ export function RuntimeTable({ variants, id, cvFolds }: { variants: EvaluationVa
       <table className="w-full table-fixed text-xs">
         <thead>
           <tr className="border-b bg-muted/30">
-            <th className="w-[28%] p-3 text-left">Model</th>
-            <th className="p-3 text-right">Build</th>
-            <th className="p-3 text-right">{cvFolds == null ? "CV" : `${formatInt(cvFolds)}-fold CV`}</th>
-            <th className="p-3 text-right">Predict</th>
-            <th className="p-3 text-right">Rows</th>
-            <th className="p-3 text-right">us / row</th>
+            <th className="table-head w-[28%] p-3 text-left">Model</th>
+            <th className="table-head p-3 text-right">Build</th>
+            <th className="table-head p-3 text-right">{cvFolds == null ? "CV" : `${formatInt(cvFolds)}-fold CV`}</th>
+            <th className="table-head p-3 text-right">Predict</th>
+            <th className="table-head p-3 text-right">Rows</th>
+            <th className="table-head p-3 text-right">us / row</th>
           </tr>
         </thead>
         <tbody>
@@ -168,7 +174,7 @@ function formatMaybeMs(value?: number | null): string {
 }
 
 function compactTime(value: number): string {
-  return value >= 1000 ? `${(value / 1000).toFixed(1)}s` : `${Math.round(value)}ms`;
+  return value >= 1000 ? `${Number((value / 1000).toFixed(1))} s` : `${Math.round(value)} ms`;
 }
 
 function formatRuntimeValue(value: number, name: string): string {

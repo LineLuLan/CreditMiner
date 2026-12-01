@@ -1,8 +1,9 @@
 "use client";
 
 import { InsightVisualCard } from "@/components/insights/InsightVisualCard";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { formatInt, formatPct } from "@/lib/utils";
+import { formatMultiplier } from "@/lib/format";
 import type { InsightVisual, MiningReport } from "@/types/api.types";
 import { comparisonRows, ModelComparisonTable } from "./ClassificationSection";
 import { findBestVariant } from "./ExecutiveSummary";
@@ -32,11 +33,11 @@ export function InsightsSection({
       takeaway="Behavior signals show where default risk increases and which clients need review."
     >
       {report.insights.length ? (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead><tr className="border-b bg-muted/30 text-left">
-              <th className="p-3">Priority</th><th className="p-3">Insight title</th>
-              <th className="p-3">Headline value</th><th className="p-3">Lift vs base</th>
+              <th className="table-head p-3">Priority</th><th className="table-head p-3">Insight title</th>
+              <th className="table-head p-3">Headline value</th><th className="table-head p-3">Lift vs base</th>
             </tr></thead>
             <tbody>{report.insights.map((insight) => {
               const visual = visualsByTitle.get(insight.title);
@@ -58,7 +59,7 @@ export function InsightsSection({
               key={insight.insightId}
               insight={insight}
               visual={visualsByTitle.get(insight.title)}
-              className="report-insight-source"
+              className="report-insight-source rounded-[var(--radius-control)] bg-transparent shadow-none"
             />
           ))}
         </div>
@@ -111,9 +112,8 @@ export function Appendices({ report }: { report: MiningReport }) {
         title="Appendix A Model comparison"
         takeaway="The complete table supports review of every model metric."
         appendix
-        className="report-print-only hidden print:block"
       >
-        <ModelComparisonTable rows={rows} best={best} appendix />
+        <ModelComparisonTable rows={rows} best={best} appendix sortable />
       </ReportSection>
       <ReportSection
         id="appendix-b"
@@ -125,9 +125,9 @@ export function Appendices({ report }: { report: MiningReport }) {
           <table className="w-full min-w-[720px] text-xs">
             <thead>
               <tr className="border-b bg-muted/30">
-                <th className="p-3 text-left">Stage</th>
-                <th className="p-3 text-left">Parameter</th>
-                <th className="p-3 text-left">Value</th>
+                <th className="table-head p-3 text-left">Stage</th>
+                <th className="table-head p-3 text-left">Parameter</th>
+                <th className="table-head p-3 text-left">Value</th>
               </tr>
             </thead>
             <tbody>
@@ -156,7 +156,7 @@ function EvidenceNotesAppendix({ report }: { report: MiningReport }) {
     `Unknown categories get explicit labels. ${imputationSentence(report.methodology?.preprocessing)} Outliers stay in the data.`,
     "SMOTE changes training rows only. Cost-sensitive models increase the penalty for missed defaults.",
     "F1 balances precision and recall. PR-AUC measures retrieval for the default class.",
-    `Non-default has a ${formatPct(1 - report.dataset.defaultRate)} base rate. Its lift ceiling is ${(1 / Math.max(1 - report.dataset.defaultRate, 0.0001)).toFixed(2)}.`,
+    `Non-default has a ${formatPct(1 - report.dataset.defaultRate)} base rate. Its lift ceiling is ${formatMultiplier(1 / Math.max(1 - report.dataset.defaultRate, 0.0001))}.`,
   ];
   return (
     <ReportSection
@@ -164,11 +164,11 @@ function EvidenceNotesAppendix({ report }: { report: MiningReport }) {
       title="Appendix C Evidence notes"
       takeaway="Open these notes to review detailed evidence and reading guidance."
     >
-      <details className="report-evidence-notes rounded-lg border bg-card">
+      <details className="report-evidence-notes rounded-control bg-muted/40">
         <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           Evidence notes
         </summary>
-        <div className="report-evidence-body space-y-5 border-t p-4">
+        <div className="report-evidence-body space-y-5 p-4">
           <section className="break-inside-avoid">
             <h3 className="report-heading font-semibold">Reading notes</h3>
             <ul className="mt-2 space-y-2 text-sm leading-6 text-muted-foreground">
@@ -178,7 +178,7 @@ function EvidenceNotesAppendix({ report }: { report: MiningReport }) {
             </ul>
           </section>
           {report.insights.map((insight) => (
-            <section key={insight.insightId} className="break-inside-avoid rounded-lg border p-4">
+            <section key={insight.insightId} className="break-inside-avoid rounded-control bg-muted/40 p-4">
               <h3 className="report-heading font-semibold">{insight.title}</h3>
               <Evidence label="Discovery" text={insight.discovery} />
               <Evidence label="Evidence" text={insight.evidence} />
@@ -313,8 +313,8 @@ function ListCard({
   return flat ? (
     <div className="mt-4">{content}</div>
   ) : (
-    <Card className="break-inside-avoid">
+    <div className="break-inside-avoid rounded-control bg-muted/40">
       <CardContent className="p-5">{content}</CardContent>
-    </Card>
+    </div>
   );
 }

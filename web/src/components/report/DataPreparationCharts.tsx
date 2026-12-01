@@ -4,6 +4,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   LabelList,
   ResponsiveContainer,
   Tooltip,
@@ -11,11 +12,11 @@ import {
   YAxis,
 } from "recharts";
 import {
-  CHART_AXIS_TICK,
+  CHART_AXIS_TICK, CHART_GRID_PROPS, HORIZONTAL_BAR_RADIUS, highlightTint, valueLabelContent,
   CHART_SEMANTIC,
   CHART_TOOLTIP_PROPS,
 } from "@/components/charts/chart-theme";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { formatInt } from "@/lib/utils";
 import { featureLabel } from "@/lib/constants";
 import { ReportFigure } from "./ReportPrimitives";
@@ -42,7 +43,7 @@ export function DataPreparationCharts({
   }));
 
   return (
-    <div className="report-chart-grid grid gap-5 lg:grid-cols-2">
+    <div className="report-chart-grid grid gap-4 lg:grid-cols-2">
       <ReportFigure
         id="unknown-rewrites-chart"
         caption="Unknown categorical values rewritten during preparation."
@@ -78,18 +79,19 @@ function CompactBarChart({
   color: string;
 }) {
   // Preserve every category in screen and print layouts, including the 25-bar outlier chart.
+  const maxValue = Math.max(0, ...data.map((row) => Number(row[dataKey])));
   const chartHeight = Math.max(256, data.length * 24);
   return (
-    <Card className="break-inside-avoid">
+    <div className="break-inside-avoid">
       <CardContent className="p-3">
         <div className="w-full" style={{ height: chartHeight }} role="img" aria-label={ariaLabel}>
           <ResponsiveContainer width="100%" height="100%" minHeight={chartHeight}>
             <BarChart
               data={data}
               layout="vertical"
-              margin={{ top: 8, right: 52, bottom: 8, left: 8 }}
+              margin={{ top: 24, right: 64, bottom: 8, left: 8 }}
             >
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+              <CartesianGrid {...CHART_GRID_PROPS} />
               <XAxis type="number" tick={CHART_AXIS_TICK} tickFormatter={formatInt} />
               <YAxis
                 type="category"
@@ -103,22 +105,20 @@ function CompactBarChart({
                 dataKey={dataKey}
                 name="Rows"
                 fill={color}
-                radius={[0, 4, 4, 0]}
+                radius={HORIZONTAL_BAR_RADIUS}
                 isAnimationActive={false}
               >
-                <LabelList
+                {data.map((row, index) => <Cell key={index} fill={color === CHART_SEMANTIC.primary && Number(row[dataKey]) === maxValue ? highlightTint(color) : color} />)}
+                {data.length <= 12 ? <LabelList
                   dataKey={dataKey}
-                  position="right"
-                  fill="hsl(var(--foreground))"
-                  fontSize={11}
-                  formatter={(value: number) => formatInt(value)}
-                />
+                  content={valueLabelContent({ horizontal: true, formatter: formatInt })}
+                /> : null}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
       </CardContent>
-    </Card>
+    </div>
   );
 }
 

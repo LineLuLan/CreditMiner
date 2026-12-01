@@ -105,7 +105,7 @@ test("All patterns renders only 25 of the 1247 sample patterns and exposes pagin
   assert.equal((html.match(/<tr /g) ?? []).length, 26);
   assert.match(html, /1,247 exact patterns/);
   assert.match(html, /Page 1 of 50/);
-  assert.match(html, /disabled=""[^>]*>Previous/);
+  assert.match(html, /<button[^>]*disabled=""[^>]*>[\s\S]*?Previous<\/button>/);
   assert.match(html, />Next</);
 });
 
@@ -117,7 +117,7 @@ test("All patterns pagination reaches the final row and supports returning to th
   function buttons(element) {
     if (!React.isValidElement(element)) return [];
     return [
-      ...(element.type === "button" ? [element] : []),
+      ...(element.type === "button" || element.type?.displayName === "OutlineIconButton" ? [element] : []),
       ...React.Children.toArray(element.props.children).flatMap(buttons),
     ];
   }
@@ -157,7 +157,10 @@ test("400px static layout guards keep story text wrapping and tables locally scr
   for (const name of ["SequenceHero", "PatternBars", "PatternTable"]) {
     const source = readFileSync(new URL(`../components/sequences/${name}.tsx`, import.meta.url), "utf8");
     assert.match(source, /break-words/);
-    assert.match(source, /min-w-0/);
+    if (name === "SequenceHero") {
+      assert.match(source, /<KpiCard/);
+      assert.match(readFileSync(new URL("../components/ui/kpi-card.tsx", import.meta.url), "utf8"), /min-w-0/);
+    } else assert.match(source, /min-w-0/);
     assert.doesNotMatch(source, /truncate|whitespace-nowrap/);
   }
   const table = readFileSync(new URL("../components/sequences/AllPatterns.tsx", import.meta.url), "utf8");

@@ -52,8 +52,8 @@ function contrast(tokens, foreground, background, opacity = 1) {
 
 test("corrected theme values are read from the shipped CSS", () => {
   for (const [name, value] of Object.entries({
-    border: "214 26% 84%",
-    input: "214 26% 84%",
+    border: "214 24% 88%",
+    input: "214 24% 88%",
     secondary: "214 32% 92.5%",
     muted: "214 32% 92.5%",
     "muted-foreground": "215 19% 38%",
@@ -63,7 +63,7 @@ test("corrected theme values are read from the shipped CSS", () => {
   }))
     assert.equal(themes.light[name], value, `light ${name}`);
   assert.equal(themes.dark.danger, "0 84% 62%");
-  assert.equal(themes.dark["chart-neutral"], "215 15% 40%");
+  assert.equal(themes.dark["chart-neutral"], "215 15% 46%");
   for (const tokens of Object.values(themes)) {
     assert.equal(tokens["chart-baseline"], "var(--foreground) / 0.6");
     assert.deepEqual(rgb(tokens, "chart-baseline"), rgb(tokens, "foreground"));
@@ -71,6 +71,13 @@ test("corrected theme values are read from the shipped CSS", () => {
 });
 
 for (const [theme, tokens] of Object.entries(themes)) {
+  test(`${theme}: categorical model marks contrast with cards`, (t) => {
+    for (let index = 1; index <= 5; index++) {
+      const ratio = contrast(tokens, `chart-${index}`, "card");
+      t.diagnostic(`chart-${index}/card: ${ratio.toFixed(3)}`);
+      assert.ok(ratio >= 3, `${theme} chart-${index}/card: ${ratio}`);
+    }
+  });
   test(`${theme}: text >= 4.5 and semantic chart marks >= 3`, (t) => {
     for (const foreground of ["foreground", "muted-foreground"]) {
       for (const background of ["background", "card", "muted"]) {
@@ -88,7 +95,7 @@ for (const [theme, tokens] of Object.entries(themes)) {
       t.diagnostic(`${foreground}/${background}: ${ratio.toFixed(2)}`);
       assert.ok(ratio >= 4.5, `${theme} ${foreground}/${background}: ${ratio}`);
     }
-    for (const foreground of ["danger", "success", "chart-neutral", "chart-baseline", "primary"]) {
+    for (const foreground of ["danger", "danger-300", "success", "warning", "chart-neutral", "chart-neutral-2", "chart-baseline", "primary", "primary-300", "primary-200"]) {
       for (const background of ["background", "card"]) {
         const ratio = contrast(
           tokens,
@@ -124,6 +131,50 @@ test("persona warning chips exceed 4.5 contrast over warning at 15 percent", (t)
     t.diagnostic(`${theme} warning chip: ${ratio.toFixed(2)}:1`);
     assert.ok(ratio >= 4.5);
   }
+});
+
+test("report disclosure text exceeds 4.5 on a nested muted tint", (t) => {
+  for (const [theme, tokens] of Object.entries(themes)) {
+    const card = rgb(tokens, "card");
+    const background = luminance(rgb(tokens, "muted").map((value, i) => value * 0.4 + card[i] * 0.6));
+    const foreground = luminance(rgb(tokens, "primary"));
+    const ratio = (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+    t.diagnostic(`${theme} primary/nested muted card: ${ratio.toFixed(2)}:1`);
+    assert.ok(ratio >= 4.5, `${theme} nested report disclosure: ${ratio}`);
+  }
+});
+
+test("wave 8 soft-chip text exceeds 4.5 in both themes", (t) => {
+  for (const [theme, tokens] of Object.entries(themes)) {
+    for (const [tone, opacity] of [["primary", 0.1], ["danger", 0.1], ["warning", 0.15], ["success", 0.1]]) {
+      const card = rgb(tokens, "card");
+      const background = luminance(rgb(tokens, tone).map((value, i) => value * opacity + card[i] * (1 - opacity)));
+      const foreground = luminance(rgb(tokens, "foreground"));
+      const ratio = (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+      t.diagnostic(`${theme} ${tone} chip: ${ratio.toFixed(2)}:1`);
+      assert.ok(ratio >= 4.5);
+    }
+    assert.ok(contrast(tokens, "muted-foreground", "muted") >= 4.5, `${theme} neutral chip`);
+  }
+});
+
+test("wave 8C active navigation and solid button hover exceed text contrast", (t) => {
+  for (const [theme, ownTokens] of Object.entries(themes)) {
+    const tokens = { ...themes.light, ...ownTokens };
+    const card = rgb(tokens, "card");
+    const background = luminance(rgb(tokens, "primary").map((value, index) => value * 0.1 + card[index] * 0.9));
+    const foreground = luminance(rgb(tokens, "foreground"));
+    const navigation = (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+    const hover = contrast(tokens, "hero-foreground", "primary-hover");
+    t.diagnostic(`${theme}: active navigation ${navigation.toFixed(2)}:1; solid hover ${hover.toFixed(2)}:1`);
+    assert.ok(navigation >= 4.5);
+    assert.ok(hover >= 4.5);
+  }
+  const button = readFileSync(new URL("../components/ui/button.tsx", import.meta.url), "utf8");
+  assert.match(button, /hover:bg-\[hsl\(var\(--primary-hover\)\)\]/);
+  assert.doesNotMatch(button, /hover:bg-primary\//);
+  const paper = readFileSync(new URL("../app/report/paper/page.tsx", import.meta.url), "utf8");
+  assert.match(paper, /Button type="button" variant="outline"/);
 });
 
 test("legend text contrast survives the production Tailwind content scan", async () => {
