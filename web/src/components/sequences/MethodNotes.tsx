@@ -19,7 +19,7 @@ export function MethodNotes({ artifact }: { artifact: SequenceArtifact }) {
           : "The pattern features have no complete same-algorithm CV F1 comparison."}
         {" "}The full experiment is in the{" "}
         <Link
-          href="/mining-report#section-5-4"
+          href="/mining-report#section-4-5"
           className="font-medium text-primary underline underline-offset-4"
         >
           report

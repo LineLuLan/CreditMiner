@@ -23,7 +23,7 @@ export function RulesSection({
   const ceiling = 1 / Math.max(1 - report.dataset.defaultRate, 0.0001);
 
   return (
-    <div id="section-5-3-rules" className="scroll-mt-20 space-y-5">
+    <div id="section-4-4-rules" className="scroll-mt-20 space-y-5">
       <div>
         <h4 className="report-heading text-lg font-semibold">Apriori association rules [8]</h4>
       </div>
@@ -74,7 +74,7 @@ export function AnomalySection({ report }: { report: MiningReport }) {
   const anomaly = report.methodology?.anomaly;
   const rows = report.anomalies.topAnomalies;
   return (
-    <div id="section-5-3-anomalies" className="scroll-mt-20 space-y-5">
+    <div id="section-4-4-anomalies" className="scroll-mt-20 space-y-5">
       <div>
         <h4 className="report-heading text-lg font-semibold">Anomaly detection</h4>
       </div>

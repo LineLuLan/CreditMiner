@@ -81,8 +81,8 @@ async function main(baseUrl, outDirArg) {
         manifest.push(await capture(figure, route, id, caption, outDir));
       }
       if (route === "/mining-report") {
-        const summary = report.locator("#section-2");
-        manifest.push(await capture(summary, route, "executive-summary", await summary.locator("h2").innerText(), outDir));
+        const summary = report.locator("#section-1-1");
+        manifest.push(await capture(summary, route, "executive-summary", await summary.locator("h3[data-nav]").innerText(), outDir));
       }
     }
     await writeFile(join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");

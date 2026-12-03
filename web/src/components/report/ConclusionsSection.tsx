@@ -9,7 +9,7 @@ import { parseSequenceArtifact } from "./sequence-data";
 import { ReportSection } from "./ReportPrimitives";
 import { modelLabel } from "./model-labels";
 
-export function ConclusionsSection({ report, id = "section-9", title = "9 Conclusions" }: { report: MiningReport; id?: string; title?: string }) {
+export function ConclusionsSection({ report, id = "section-6", title = "6 Conclusions" }: { report: MiningReport; id?: string; title?: string }) {
   const best = findBestVariant(report);
   const { getFact } = useFacts({ report });
   const latestRates = ["default-rate-pay1-late1", "default-rate-pay1-late2", "default-rate-pay1-late3plus"].map((factId) => getFact(factId).value);
@@ -39,9 +39,20 @@ export function ConclusionsSection({ report, id = "section-9", title = "9 Conclu
           <li>Risk tier is derived from delay features and utilization; its importance is not independent evidence of a new risk driver.</li>
         </ul>
         <p>The clusters describe client groups. Apriori rules show co-occurring conditions. GSP shows ordered repayment and payment behavior.</p>
-        {sequenceChanges.map(({ sentence }) => <p key={sentence}>{sentence}</p>)}
+        <h3 className="font-semibold text-foreground">Lessons learned</h3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Accuracy alone can hide missed defaults in an imbalanced cohort.</li>
+          <li>Cross-validation selects the model on the training split before the holdout measures final performance.</li>
+          <li>
+            {sequenceChanges.some(({ delta }) => delta != null && delta <= 0)
+              ? "Descriptive sequence patterns did not consistently improve classification. "
+              : "The sequence-feature comparison measures whether descriptive patterns improve classification. "}
+            {sequenceChanges.map(({ sentence }) => sentence).join(" ")}
+          </li>
+        </ul>
         {sequenceChanges.some(({ delta }) => delta != null) ? <p>Interpretation: We read this as the six monthly repayment-status inputs already carrying the history that the patterns summarise.</p> : null}
         <p>Next work should add out-of-time validation, threshold costs, calibration checks, and monitoring by monthly cohort.</p>
+        <p>CreditMiner delivered the data mining framework, the next-month default classifier, and the repayment sequence mining algorithm.</p>
       </div>
     </ReportSection>
   );

@@ -54,7 +54,7 @@ export function RunCommandsAppendix({ id = "appendix-d", title = "Appendix D Run
   const commands = (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
-        Steps 1-7 match the Methodology page; parentheses map the legacy phase names to those steps.
+        These are the instructions for running the program. Steps 1-7 match the Methodology page; parentheses map the legacy phase names to those steps.
         Run the Maven main classes, CLI, and demo backend from <code>backend/</code>. Run the web
         commands from <code>web/</code>. Paths can be absolute or relative to those working
         directories.

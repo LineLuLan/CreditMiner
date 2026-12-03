@@ -4,11 +4,10 @@ import { useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
 import { SoftChip } from "@/components/ui/soft-chip";
 import { Button } from "@/components/ui/button";
-import { CardContent } from "@/components/ui/card";
 import { cn, formatInt, formatPct } from "@/lib/utils";
 import type { EvaluationVariant, MiningReport } from "@/types/api.types";
 import { ModelComparisonChart } from "./ModelComparisonChart";
-import { ReportTable, Takeaway } from "./ReportPrimitives";
+import { ReportSection, ReportTable, Takeaway } from "./ReportPrimitives";
 import { findBestVariant } from "./ExecutiveSummary";
 import { modelColor } from "@/lib/chart-theme";
 import { modelLabel } from "./model-labels";
@@ -65,7 +64,6 @@ const COLUMNS: Array<{ key: MetricKey; label: string }> = [
 ];
 
 export function ClassificationSection({ report }: { report: MiningReport }) {
-  const split = report.classification.evaluation?.split ?? report.methodology?.split;
   const variants = report.classification.evaluation?.variants ?? [];
   const best = findBestVariant(report);
   const rows = comparisonRows(report);
@@ -85,24 +83,61 @@ export function ClassificationSection({ report }: { report: MiningReport }) {
       : "Cost-sensitive learning uses the cost matrix recorded in each variant's hyperparameters.";
 
   return (
-    <div id="section-5-1-improvements" className="scroll-mt-20 space-y-5">
-      <div>
-        <h4 className="report-heading text-lg font-semibold">Improvements</h4>
-      </div>
-      <p className="text-sm leading-6 text-muted-foreground">SMOTE adds minority-class training examples [7]. {costSentence}</p>
-      <Takeaway>
-        <span aria-hidden="true" className="mr-1.5 inline-block size-2.5 rounded-full" style={{ backgroundColor: modelColor(best?.algo ?? report.classification.bestModel) }} />
-        {modelLabel(best?.algo ?? report.classification.bestModel, best?.variant ?? report.classification.bestVariant)} is the selected model. Section 6 explains the evaluation rule.
-      </Takeaway>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric label="Train rows" value={numberOrNA(split?.trainRows)} />
-        <Metric label="Test rows" value={numberOrNA(split?.testRows)} />
-        <Metric label="CV folds" value={numberOrNA(split?.cvFolds)} />
-        <Metric label="Split seed" value={numberOrNA(split?.seed)} />
-      </div>
-      <ModelComparisonChart rows={rows} best={best} />
-      <a href="#appendix-a" className="inline-block text-sm font-medium text-primary underline underline-offset-2">See Appendix A</a>
+    <>
+      <ReportSection level={3} id="section-4-1" title="4.1 Methodology">
+        <p className="text-sm leading-6 text-muted-foreground">SMOTE adds minority-class training examples [7]. {costSentence}</p>
+        <p className="text-sm leading-6 text-muted-foreground">K-means personas [11], Apriori rules [8], anomaly checks, and GSP sequences [9, 12] add descriptive evidence.</p>
+      </ReportSection>
+      <ReportSection level={3} id="section-4-2" title="4.2 Comparison of Results">
+        <Takeaway>
+          <span aria-hidden="true" className="mr-1.5 inline-block size-2.5 rounded-full" style={{ backgroundColor: modelColor(best?.algo ?? report.classification.bestModel) }} />
+          {modelLabel(best?.algo ?? report.classification.bestModel, best?.variant ?? report.classification.bestVariant)} is the selected model. Section 5 explains the evaluation rule.
+        </Takeaway>
+        <ModelComparisonChart rows={rows} best={best} />
+        <a href="#appendix-a" className="inline-block text-sm font-medium text-primary underline underline-offset-2">See Appendix A</a>
+      </ReportSection>
+    </>
+  );
+}
+
+export function ImplementationProcess({ children, parametersHref }: {
+  children: React.ReactNode;
+  parametersHref: string;
+}) {
+  return (
+    <div className="space-y-3 text-sm leading-6 text-muted-foreground">
+      <p>{children}</p>
+      <p>The classifier factory selects each model by algorithm, variant, and seed. J48 receives an option string, and the other classifiers use setters or Weka defaults (see <a className="text-primary underline" href={parametersHref}>Appendix B</a> for the recorded options).</p>
+      <pre className="max-w-full overflow-x-auto rounded-control bg-muted/40 p-3 text-xs"><code>{`Instances train = DataSource.read(trainPath);\nClassifier model = new RandomForest();\nmodel.buildClassifier(train);`}</code></pre>
+      <p>Implementation challenges included class imbalance, keeping supervised filters inside cross-validation, and loading the generalizedSequentialPatterns package for GSP.</p>
     </div>
+  );
+}
+
+export function BaselineResults({ report, tableId }: { report: MiningReport; tableId: string }) {
+  const baselines = report.classification.evaluation?.variants?.filter((row) => row.variant === "baseline") ?? [];
+  const headings = ["Model", "Test accuracy", "Test precision", "Test recall", "Test F1", "Build (ms)", "Predict (ms)"];
+  return (
+    <ReportTable id={tableId} caption="Initial results of the baseline classifiers">
+      <table className="w-full text-xs">
+        <thead><tr className="border-b bg-muted/30">
+          {headings.map((heading) => <th key={heading} className="table-head p-2 text-right first:text-left">{heading}</th>)}
+        </tr></thead>
+        <tbody>
+          {baselines.map((row) => (
+            <tr key={row.algo} className="border-b last:border-0">
+              <td className="p-2 font-medium">{modelLabel(row.algo, row.variant)}</td>
+              {[row.test?.accuracy, row.test?.precisionDefault, row.test?.recallDefault, row.test?.f1Default].map((metric, index) => (
+                <td key={headings[index + 1]} className="p-2 text-right tabular-nums">{formatPct(metric, 1)}</td>
+              ))}
+              <td className="p-2 text-right tabular-nums">{formatInt(row.buildTimeMs ?? row.trainTimeMs)}</td>
+              <td className="p-2 text-right tabular-nums">{formatInt(row.testPredictTimeMs)}</td>
+            </tr>
+          ))}
+          {!baselines.length && <tr><td colSpan={headings.length} className="p-2">No baseline results reported.</td></tr>}
+        </tbody>
+      </table>
+    </ReportTable>
   );
 }
 
@@ -248,19 +283,4 @@ export function comparisonRows(report: MiningReport): ComparisonRow[] {
   }
   // Older reports only carry the modelMetrics summary.
   return report.classification.modelMetrics;
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="break-inside-avoid rounded-control bg-muted/40">
-      <CardContent className="p-4">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
-      </CardContent>
-    </div>
-  );
-}
-
-function numberOrNA(value: number | undefined): string {
-  return value == null ? "n/a" : formatInt(value);
 }

@@ -134,6 +134,7 @@ export function ReportSection({
   title,
   children,
   takeaway,
+  level = 2,
   appendix = false,
   className,
 }: {
@@ -141,6 +142,7 @@ export function ReportSection({
   title: string;
   children: ReactNode;
   takeaway?: ReactNode;
+  level?: 2 | 3 | 4;
   appendix?: boolean;
   className?: string;
 }) {
@@ -148,14 +150,21 @@ export function ReportSection({
     <section
       id={id}
       className={cn(
-        "report-section min-w-0 max-w-full scroll-mt-20 space-y-5 rounded-card bg-card p-5 shadow-card print:border-0 print:p-0",
+        "min-w-0 max-w-full scroll-mt-20 space-y-5",
+        level === 2 && "report-section rounded-card bg-card p-5 shadow-card print:border-0 print:p-0",
         appendix && "report-appendix-start",
         className,
       )}
     >
-      <div className="report-heading pb-3">
-        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-      </div>
+      {level === 2 ? (
+        <div className="report-heading pb-3">
+          <h2 data-nav="1" className="text-2xl font-bold tracking-tight">{title}</h2>
+        </div>
+      ) : level === 3 ? (
+        <h3 data-nav="1" className="report-heading text-xl font-semibold">{title}</h3>
+      ) : (
+        <h4 className="report-heading text-lg font-semibold">{title}</h4>
+      )}
       {takeaway ? <Takeaway>{takeaway}</Takeaway> : null}
       {children}
     </section>
@@ -205,7 +214,7 @@ function TocLinks() {
           href={`#${href}`}
           className={cn(
             "block rounded-md px-2 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground",
-            label.startsWith("5.") && "pl-5 text-xs",
+            /^\d\.\d/.test(label) && "pl-5 text-xs",
           )}
         >
           {label}
