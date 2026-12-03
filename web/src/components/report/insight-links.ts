@@ -10,16 +10,16 @@ export function evidenceLinks(category: Insight["category"]): EvidenceLink[] {
     case "driver":
       return [
         { href: "/eda", label: "EDA evidence" },
-        { href: "/mining-report#section-5-1", label: "Classification evidence" },
+        { href: "/mining-report#section-3-1", label: "Classification evidence" },
       ];
     case "segment":
       return [
         { href: "/clusters", label: "Cluster evidence" },
-        { href: "/mining-report#section-5-2", label: "Report section 5.2" },
+        { href: "/mining-report#section-4-3", label: "Report section 4.3" },
       ];
     case "context":
       return [
-        { href: "/mining-report#section-6", label: "Evaluation evidence" },
+        { href: "/mining-report#section-5-1", label: "Evaluation evidence" },
         { href: "/eda", label: "EDA evidence" },
       ];
   }

@@ -43,6 +43,36 @@ function load(file) {
 }
 const render = (file, name, props) => renderToStaticMarkup(React.createElement(load(resolve(root, `components/report/${file}.tsx`))[name], props));
 
+test("both documents report the source cohort, cleaning evidence, baseline metrics and lessons", () => {
+  const report = sample("mining-report");
+  const baselines = report.classification.evaluation.variants.filter((row) => row.variant === "baseline");
+  assert.equal(baselines.length, 4);
+  baselines[0].buildTimeMs = null;
+  baselines[0].trainTimeMs = 1234;
+  baselines[1].testPredictTimeMs = null;
+  const { modelLabel } = load(resolve(root, "components/report/model-labels.ts"));
+  const { formatInt, formatPct } = load(resolve(root, "lib/format.ts"));
+  for (const [file, id] of [["MiningReportDocument", "baseline-results"], ["paper/PaperReportDocument", "paper-baseline-results"]]) {
+    const html = render(file, file.split("/").at(-1), { report, defaultDimension: "PAY_1" });
+    assert.match(html, /Objective: build a data mining framework/);
+    assert.match(html, /Dataset Used: UCI Default of Credit Card Clients \(UCI id 350\), 30,000 clients/);
+    assert.match(html, /Lessons learned/);
+    if (id === "baseline-results") assert.match(html, /0 missing values were found\. No numeric imputation was recorded\./);
+    else assert.match(html, />Missing values<\/th><td[^>]*>0<\/td>/);
+    const figure = html.split(`data-caption-id="${id}"`)[1].split("</figure>")[0];
+    const body = figure.split("<tbody>")[1].split("</tbody>")[0];
+    const cells = [...body.matchAll(/<tr[^>]*>(.*?)<\/tr>/g)].map(([, row]) =>
+      [...row.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(([, value]) => value));
+    assert.deepEqual(cells, baselines.map((row) => [
+      modelLabel(row.algo, row.variant),
+      ...[row.test.accuracy, row.test.precisionDefault, row.test.recallDefault, row.test.f1Default].map((metric) => formatPct(metric, 1)),
+      formatInt(row.buildTimeMs ?? row.trainTimeMs), formatInt(row.testPredictTimeMs),
+    ]));
+    const j48 = cells.find((row) => row[0] === modelLabel("J48", "baseline"));
+    assert.equal(j48?.[1], "80.5%");
+  }
+});
+
 test("selected-model badges retain primary chips and add an algorithm mark", () => {
   const report = sample("mining-report");
   report.classification.modelMetrics = [];
@@ -117,22 +147,26 @@ test("every screen TOC link has one visible target, while Appendix A remains pri
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.setContent(`<style>${css}</style>${markup}${alternateToc}`);
-    assert.deepEqual(await page.locator("#section-5 h3.report-heading").allTextContents(), [
-      "5.1 Algorithms", "5.2 Personas (K-means)",
-      "5.3 Association rules and anomalies", "5.4 Sequence mining",
-    ]);
-    assert.equal(await page.locator('section[aria-label="Algorithms and improvements"] h4').filter({ hasText: /^Improvements$/ }).count(), 1);
-    assert.equal(await page.locator("#section-5-3 #section-5-3-anomalies").count(), 1);
+    for (const [chapter, titles] of [
+      [2, ["2.1 Raw Data Overview", "2.2 Data Cleaning Process", "2.3 Data Transformation", "2.4 Output: Final Cleaned Dataset"]],
+      [3, ["3.1 Model Selection", "3.2 Implementation Process", "3.3 Results"]],
+      [4, ["4.1 Methodology", "4.2 Comparison of Results", "4.3 Personas (K-means)", "4.4 Association rules and anomalies", "4.5 Sequence mining"]],
+      [5, ["5.1 Performance Metrics", "5.2 Analysis of Results"]],
+    ]) {
+      assert.deepEqual(await page.locator(`#section-${chapter} h3[data-nav="1"]`).allTextContents(), titles);
+    }
+    assert.match(await page.locator("#section-4 #section-4-1").innerText(), /SMOTE adds minority-class training examples/);
+    assert.equal(await page.locator("#section-4-4 #section-4-4-anomalies").count(), 1);
     for (const href of await page.locator('nav[aria-label="Report contents"] a').evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
       assert.equal(await page.locator(href).count(), 1, `${href} must have exactly one target`);
       assert.ok(await page.locator(href).isVisible(), `${href} must be visible on screen`);
     }
-    const targets = await page.locator("main .report-section[id], main #section-5 h3.report-heading").evaluateAll((nodes) =>
+    const targets = await page.locator("main [data-nav=\"1\"]").evaluateAll((nodes) =>
       nodes.map((node) => node.closest("[id]").id));
     for (const nav of await page.getByRole("navigation", { name: "Report contents", includeHidden: true }).all()) {
       assert.deepEqual(await nav.locator("a").evaluateAll((links) => links.map((link) => link.hash.slice(1))), targets);
     }
-    assert.ok(await page.locator("#section-5").getByRole("link", { name: "See Appendix A" }).isVisible());
+    assert.ok(await page.locator("#section-4-2").getByRole("link", { name: "See Appendix A" }).isVisible());
     assert.equal(await page.locator("#appendix-a").isVisible(), true);
     const team = page.locator('#section-1 [data-caption-id="paper-team"]');
     assert.deepEqual(await team.locator("tbody tr").allTextContents(), [
@@ -168,8 +202,8 @@ test("paper and command appendix use the seven Methodology steps with legacy com
   assert.match(paper, /Step 6 mines association rules/);
   assert.match(paper, /Step 7 mines repayment sequences/);
   assert.doesNotMatch(paper, /Step [2389] (?:writes|applies|uses)/);
-  assert.match(paper, /5\.2 Personas \(K-means\)/);
-  assert.match(paper, /5\.3 Association rules and anomalies/);
+  assert.match(paper, /4\.3 Personas \(K-means\)/);
+  assert.match(paper, /4\.4 Association rules and anomalies/);
 });
 
 test("summary prefers API rule totals and keeps legacy summaries usable", () => {
@@ -302,12 +336,14 @@ test("conclusions and paper retain fact evidence, section order and one selectio
   assert.match(conclusion, /Utilization shows a U-shape/);
   assert.match(conclusion, /Risk tier is derived from delay features/);
   const paper = render("paper/PaperReportDocument", "PaperReportDocument", { report });
-  assert.match(paper, /5\.2 Personas/);
-  assert.ok(paper.indexOf("7 Insights") < paper.indexOf("8 Conclusions"));
+  assert.match(paper, /4\.3 Personas/);
+  assert.ok(paper.indexOf("5.2 Analysis of Results") < paper.indexOf("6 Conclusions"));
   assert.equal((paper.match(/Selection rule:/g) ?? []).length, 1);
   assert.doesNotMatch(paper, /Phase 1 maps/);
-  assert.match(paper, /Table 8\./);
-  assert.match(paper, /Table 9\./);
+  for (const [id, number] of [["paper-model-comparison", 8], ["paper-variant-runtime", 12]]) {
+    const figure = paper.split(`data-caption-id="${id}"`)[1].split("</figure>")[0];
+    assert.ok(figure.includes(`Table ${number}.`));
+  }
 });
 
 test("paper comparison and runtime tables fit print, and disclosures restore after printing", async () => {
@@ -325,9 +361,8 @@ test("paper comparison and runtime tables fit print, and disclosures restore aft
   try {
     const page = await browser.newPage({ viewport: { width: 760, height: 1000 } });
     await page.setContent(`<style>${css}</style>${markup}`);
-    const headings = await page.locator("article h2, article h3.report-heading").evaluateAll((nodes) =>
-      nodes.filter((node) => node.tagName === "H2" || /^5[.]/.test(node.textContent))
-        .map((node) => [node.closest("[id]").id, node.textContent]));
+    const headings = await page.locator('article [data-nav="1"]').evaluateAll((nodes) =>
+      nodes.map((node) => [node.closest("[id]").id, node.textContent]));
     const links = page.getByRole("navigation", { name: "Paper contents" }).locator("a");
     assert.deepEqual(await links.evaluateAll((nodes) => nodes.map((node) => [node.hash.slice(1), node.textContent])), headings);
     await page.evaluate(`(${effects[0].toString()})()`);
@@ -335,11 +370,11 @@ test("paper comparison and runtime tables fit print, and disclosures restore aft
     await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
     assert.ok((await page.locator("details").evaluateAll((nodes) => nodes.map((node) => node.open))).every(Boolean));
     await page.emulateMedia({ media: "print" });
-    for (const number of [8, 9]) {
-      const figure = page.locator("figure.report-table").filter({ has: page.locator("figcaption", { hasText: `Table ${number}.` }) });
+    for (const [id, tableCount] of [["paper-model-comparison", 2], ["paper-variant-runtime", 1]]) {
+      const figure = page.locator(`figure[data-caption-id="${id}"]`);
       const box = await figure.boundingBox();
       assert.ok(box && box.width > 0);
-      assert.equal(await figure.locator("table").count(), number === 8 ? 2 : 1);
+      assert.equal(await figure.locator("table").count(), tableCount);
       for (const table of await figure.locator("table").all()) {
         assert.ok(await table.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
       }

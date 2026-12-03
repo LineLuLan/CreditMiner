@@ -16,11 +16,13 @@ export function InsightsSection({
   report,
   visuals,
   tableOnly = false,
-  id = "section-7",
-  title = "7 Insights and recommendations",
+  level = 4,
+  id = "section-5-2-insights",
+  title = "Insights and recommendations",
 }: {
   report: MiningReport;
   visuals?: InsightVisual[];
+  level?: 2 | 3 | 4;
   tableOnly?: boolean;
   id?: string;
   title?: string;
@@ -28,6 +30,7 @@ export function InsightsSection({
   const visualsByTitle = new Map((visuals ?? []).map((visual) => [visual.title, visual]));
   return (
     <ReportSection
+      level={level}
       id={id}
       title={title}
       takeaway="Behavior signals show where default risk increases and which clients need review."
@@ -68,7 +71,7 @@ export function InsightsSection({
   );
 }
 
-export function LimitationsSection({ report }: { report: MiningReport }) {
+export function LimitationsSection({ report, level = 4 }: { report: MiningReport; level?: 2 | 3 | 4 }) {
   const limitations = [
     "The evidence comes from one dataset snapshot. It does not represent changing client behavior.",
     "There is no temporal or out-of-time validation; the stratified holdout measures same-period generalization only.",
@@ -84,8 +87,9 @@ export function LimitationsSection({ report }: { report: MiningReport }) {
   ];
   return (
     <ReportSection
-      id="section-8"
-      title="8 Limitations and next steps"
+      level={level}
+      id="section-5-2-limitations"
+      title="Limitations and next steps"
       takeaway="One data snapshot cannot prove future performance or intervention effects."
     >
       <ListCard title="Key limitations" items={limitations.slice(0, 4)} />
@@ -302,7 +306,7 @@ function ListCard({
 }) {
   const content = (
     <>
-      <h3 className="font-semibold">{title}</h3>
+      <h5 className="font-semibold">{title}</h5>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
         {items.map((item) => (
           <li key={item}>{item}</li>

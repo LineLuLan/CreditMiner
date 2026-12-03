@@ -64,10 +64,12 @@ export function DataUnderstandingSection({
 
   return (
     <ReportSection
-      id="section-3"
-      title="3 Data understanding"
+      level={3}
+      id="section-2-1"
+      title="2.1 Raw Data Overview"
       takeaway={`${formatPct(report.dataset.defaultRate)} of ${formatInt(report.dataset.totalRows)} clients defaulted the next month.`}
     >
+      <p className="text-sm font-semibold">Prepared-dataset statistics</p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <DataMetric label="Rows" value={formatInt(report.dataset.totalRows)} />
         <DataMetric label="Columns" value={formatInt(report.dataset.totalColumns)} />
@@ -188,6 +190,7 @@ export function DataUnderstandingSection({
 
 export function DataPreparationSection({ report }: { report: MiningReport }) {
   const preprocessing = report.methodology?.preprocessing;
+  const split = report.classification.evaluation?.split ?? report.methodology?.split;
   const engineering = report.methodology?.featureEngineering;
   const rewrites = Object.entries(preprocessing?.unknownRewritten ?? {});
   const mappingRules = Object.entries(preprocessing?.categoryMappingRules ?? {});
@@ -198,120 +201,134 @@ export function DataPreparationSection({ report }: { report: MiningReport }) {
   const clippedDelay = report.clustering.clusters[0]?.baseline?.longestDelayMonths;
 
   return (
-    <ReportSection
-      id="section-4"
-      title="4 Data preparation"
-      takeaway={`Preparation keeps ${formatInt(preprocessing?.rowsOut ?? report.dataset.totalRows)} client rows. It flags outliers without deleting them.`}
-    >
-      <p className="text-sm leading-6 text-muted-foreground">
-        Phase 1 maps categorical codes to labels and rewrites undocumented codes to Other.
-        Phase 2 removes duplicate rows and records outlier flags; negative bill values and flagged rows are retained.
-      </p>
-      <DataPreparationCharts rewrites={rewrites} outliers={outliers} />
-      <ReportDetails label="Data tables" className="report-detail-print">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <ReportTable
-            id="unknown-rewrites"
-            caption="Categorical codes mapped to labels; undocumented codes rewritten to Other."
-          >
-            <SimpleTable
-              headers={["Column", "Mapping rule", "Undocumented rows -> Other"]}
-              rows={mappingRules.map(([name, rule]) => [
-                name,
-                rule,
-                preprocessing?.unknownRewritten ? formatInt(preprocessing.unknownRewritten[name] ?? 0) : "n/a",
-              ])}
-            />
-          </ReportTable>
-          <ReportTable
-            id="negative-bill-counts"
-            caption={`${formatMaybeInt(preprocessing?.negativeBillTotal)} negative bill amounts retained as valid credit balances.`}
-          >
-            <SimpleTable
-              headers={["Bill column", "Negative values"]}
-              rows={negativeBills.map(([name, count]) => [name, formatInt(count)])}
-            />
-          </ReportTable>
-          <ReportTable
-            id="outlier-counts"
-            caption={`Outlier counts by column. Policy: ${preprocessing?.outlierPolicy ?? "not available"}.`}
-          >
-            <SimpleTable
-              headers={["Column", "Z-score", "IQR", "Combined"]}
-              rows={outliers.map(([name, value]) => [
-                name,
-                formatMaybeInt(value.zscoreCount),
-                formatMaybeInt(value.iqrCount),
-                formatMaybeInt(value.combinedCount),
-              ])}
-            />
-          </ReportTable>
-        </div>
-        <p className="mt-3">
-          {imputationSentence(preprocessing)}{" "}
-          Unknown categories get explicit labels. Negative bill
-          amounts and flagged outliers stay in the data.
-        </p>
-      </ReportDetails>
-      <ReportTable
-        id="engineered-features"
-        caption={<>
-          {`${features.length} derived features from ${engineering?.columnsIn ?? "?"} input columns.`}
-          {rawDelay ? <span className="mt-1 block">
-            Codes below 0 mean paid in full or no card use; the Personas page reports the clipped mean (codes &lt; 0 counted as 0)
-            {clippedDelay != null && rawDelay.mean != null
-              ? `, e.g. portfolio ${clippedDelay.toFixed(1)} months vs raw ${rawDelay.mean.toFixed(2)}.`
-              : "."}
-          </span> : null}
-        </>}
+    <>
+      <ReportSection
+        level={3}
+        id="section-2-2"
+        title="2.2 Data Cleaning Process"
+        takeaway={`Preparation keeps ${formatInt(preprocessing?.rowsOut ?? report.dataset.totalRows)} client rows. It flags outliers without deleting them.`}
       >
-        <table className="w-full min-w-[820px] text-xs">
-          <thead>
-            <tr className="border-b bg-muted/30">
-              {["Feature", "Type", "Formula", "Mean", "Std", "Min", "Max"].map((head) => (
-                <th key={head} className="table-head p-3 text-left font-medium">
-                  {head}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {features.map((feature) => (
-              <tr key={feature.name} className="border-b last:border-0">
-                <td className="break-words p-3 font-semibold">{featureLabel(feature.name ?? "n/a")}</td>
-                <td className="p-3">{feature.type ?? "n/a"}</td>
-                <td className="max-w-md whitespace-normal break-words p-3 font-mono">
-                  {feature.formula ?? "n/a"}
-                </td>
-                {[feature.mean, feature.std, feature.min, feature.max].map((value, index) => (
-                  <td key={index} className="p-3 tabular-nums" title={feature.type === "nominal" ? "not applicable" : undefined}>
-                    {feature.type === "nominal" ? "-" : value == null ? "n/a" : feature.name === "BILL_TREND" ? formatPct(value) : value.toFixed(4)}
-                  </td>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Phase 1 maps categorical codes to labels and rewrites undocumented codes to Other.
+          Phase 2 removes duplicate rows and records outlier flags; negative bill values and flagged rows are retained.
+        </p>
+        <p className="text-sm leading-6 text-muted-foreground">{formatInt(report.dataset.totalMissingValues)} missing values were found. {imputationSentence(preprocessing)}</p>
+        <DataPreparationCharts rewrites={rewrites} outliers={outliers} />
+        <ReportDetails label="Data tables" className="report-detail-print">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <ReportTable
+              id="unknown-rewrites"
+              caption="Categorical codes mapped to labels; undocumented codes rewritten to Other."
+            >
+              <SimpleTable
+                headers={["Column", "Mapping rule", "Undocumented rows -> Other"]}
+                rows={mappingRules.map(([name, rule]) => [
+                  name,
+                  rule,
+                  preprocessing?.unknownRewritten ? formatInt(preprocessing.unknownRewritten[name] ?? 0) : "n/a",
+                ])}
+              />
+            </ReportTable>
+            <ReportTable
+              id="negative-bill-counts"
+              caption={`${formatMaybeInt(preprocessing?.negativeBillTotal)} negative bill amounts retained as valid credit balances.`}
+            >
+              <SimpleTable
+                headers={["Bill column", "Negative values"]}
+                rows={negativeBills.map(([name, count]) => [name, formatInt(count)])}
+              />
+            </ReportTable>
+            <ReportTable
+              id="outlier-counts"
+              caption={`Outlier counts by column. Policy: ${preprocessing?.outlierPolicy ?? "not available"}.`}
+            >
+              <SimpleTable
+                headers={["Column", "Z-score", "IQR", "Combined"]}
+                rows={outliers.map(([name, value]) => [
+                  name,
+                  formatMaybeInt(value.zscoreCount),
+                  formatMaybeInt(value.iqrCount),
+                  formatMaybeInt(value.combinedCount),
+                ])}
+              />
+            </ReportTable>
+          </div>
+          <p className="mt-3">
+            Unknown categories get explicit labels. Negative bill
+            amounts and flagged outliers stay in the data.
+          </p>
+        </ReportDetails>
+        <ReportDetails label="Preparation notes">
+          <p>
+            Leakage columns removed:{" "}
+            {(preprocessing?.leakageColumnsDropped ?? report.dataset.leakageColumnsDropped).join(
+              ", ",
+            ) || "none"}
+            . Duplicate rows removed: {formatMaybeInt(preprocessing?.duplicatesDropped)}.
+          </p>
+        </ReportDetails>
+      </ReportSection>
+      <ReportSection level={3} id="section-2-3" title="2.3 Data Transformation">
+        <ReportTable
+          id="engineered-features"
+          caption={<>
+            {`${features.length} derived features from ${engineering?.columnsIn ?? "?"} input columns.`}
+            {rawDelay ? <span className="mt-1 block">
+              Codes below 0 mean paid in full or no card use; the Personas page reports the clipped mean (codes &lt; 0 counted as 0)
+              {clippedDelay != null && rawDelay.mean != null
+                ? `, e.g. portfolio ${clippedDelay.toFixed(1)} months vs raw ${rawDelay.mean.toFixed(2)}.`
+                : "."}
+            </span> : null}
+          </>}
+        >
+          <table className="w-full min-w-[820px] text-xs">
+            <thead>
+              <tr className="border-b bg-muted/30">
+                {["Feature", "Type", "Formula", "Mean", "Std", "Min", "Max"].map((head) => (
+                  <th key={head} className="table-head p-3 text-left font-medium">
+                    {head}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </ReportTable>
-      <ReportDetails label="Preparation notes">
-        <p>
-          Leakage columns removed:{" "}
-          {(preprocessing?.leakageColumnsDropped ?? report.dataset.leakageColumnsDropped).join(
-            ", ",
-          ) || "none"}
-          . Duplicate rows removed: {formatMaybeInt(preprocessing?.duplicatesDropped)}.
-        </p>
-      </ReportDetails>
-    </ReportSection>
+            </thead>
+            <tbody>
+              {features.map((feature) => (
+                <tr key={feature.name} className="border-b last:border-0">
+                  <td className="break-words p-3 font-semibold">{featureLabel(feature.name ?? "n/a")}</td>
+                  <td className="p-3">{feature.type ?? "n/a"}</td>
+                  <td className="max-w-md whitespace-normal break-words p-3 font-mono">
+                    {feature.formula ?? "n/a"}
+                  </td>
+                  {[feature.mean, feature.std, feature.min, feature.max].map((value, index) => (
+                    <td key={index} className="p-3 tabular-nums" title={feature.type === "nominal" ? "not applicable" : undefined}>
+                      {feature.type === "nominal" ? "-" : value == null ? "n/a" : feature.name === "BILL_TREND" ? formatPct(value) : value.toFixed(4)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ReportTable>
+      </ReportSection>
+      <ReportSection level={3} id="section-2-4" title="2.4 Output: Final Cleaned Dataset">
+        <p className="text-sm leading-6 text-muted-foreground">The pipeline prepared {formatInt(preprocessing?.rowsOut)} rows from {formatInt(preprocessing?.rowsIn)} source clients. The output has {formatInt(report.dataset.totalColumns)} columns.</p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <DataMetric compact label="Train rows" value={formatInt(split?.trainRows)} />
+          <DataMetric compact label="Test rows" value={formatInt(split?.testRows)} />
+          <DataMetric compact label="CV folds" value={formatInt(split?.cvFolds)} />
+          <DataMetric compact label="Split seed" value={formatInt(split?.seed)} />
+        </div>
+      </ReportSection>
+    </>
   );
 }
 
-function DataMetric({ label, value }: { label: string; value: string }) {
+function DataMetric({ label, value, compact = false }: { label: string; value: string; compact?: boolean }) {
   return (
     <div className="break-inside-avoid rounded-control bg-muted/40">
       <CardContent className="p-4">
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
+        <p className={compact ? "mt-1 text-lg font-semibold tabular-nums" : "mt-1 text-xl font-semibold tabular-nums"}>{value}</p>
       </CardContent>
     </div>
   );

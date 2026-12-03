@@ -33,8 +33,8 @@ const REPORT_IDS: SequenceCaptionIds = {
 export function SequenceSection({ value }: { value: unknown }) {
   const artifact = parseSequenceArtifact(value);
   return (
-    <div id="section-5-4" className="scroll-mt-20 space-y-5">
-      <h3 className="report-heading text-xl font-semibold">5.4 Sequence mining</h3>
+    <div id="section-4-5" className="scroll-mt-20 space-y-5">
+      <h3 data-nav="1" className="report-heading text-xl font-semibold">4.5 Sequence mining</h3>
       <p className="text-sm leading-6 text-muted-foreground">
         Generalized Sequential Patterns (GSP) finds ordered subsequences that meet a support
         threshold [9]. The pipeline mines defaulters and non-defaulters separately, then measures

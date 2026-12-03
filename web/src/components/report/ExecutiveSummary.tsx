@@ -50,7 +50,9 @@ export function modelDeploymentStatement(report: MiningReport, includeSelectionR
   return `${bestName} is the selected model${includeSelectionRule ? ` under the rule: ${selectionRule}` : ""}. The prediction API uses ${deployedName}.`;
 }
 
-export function ExecutiveSummary({ report }: { report: MiningReport }) {
+export function ExecutiveSummary({
+  report, id = "section-1-1", title = "1.1 Summary of results", level = 3,
+}: { report: MiningReport; id?: string; title?: string; level?: 2 | 3 | 4 }) {
   const { data: enrichedClusters } = useClusters();
   const personas = enrichedClusters ?? report.clustering.clusters;
   const { getFact } = useFacts({ report, clusters: personas });
@@ -67,8 +69,9 @@ export function ExecutiveSummary({ report }: { report: MiningReport }) {
 
   return (
       <ReportSection
-        id="section-2"
-        title="2 Executive summary"
+        id={id}
+        title={title}
+        level={level}
         takeaway="Behavior, persona, and model results show where to review risk."
       >
         <div className="break-inside-avoid overflow-hidden rounded-control bg-muted/40">

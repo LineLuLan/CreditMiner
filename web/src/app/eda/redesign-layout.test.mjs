@@ -107,14 +107,14 @@ test("5B2 sample-backed pages fit 400/1440px and report TOC hides in print, with
           assert.ok(differences.every((difference) => difference <= 1), "stat tiles have equal heights");
         }
         if (name === "mining-report" && width === 400) {
-          const rings = await page.locator('#section-2 [aria-label^="F1 "], #section-2 [aria-label^="ROC-AUC "], #section-2 [aria-label^="PR-AUC "]').evaluateAll((nodes) => nodes.map((node) => {
+          const rings = await page.locator('#section-1-1 [aria-label^="F1 "], #section-1-1 [aria-label^="ROC-AUC "], #section-1-1 [aria-label^="PR-AUC "]').evaluateAll((nodes) => nodes.map((node) => {
             const box = node.getBoundingClientRect();
             const card = node.closest('[data-kpi-card]').getBoundingClientRect();
             return { left: box.left, right: box.right, fits: box.left >= card.left && box.right <= card.right };
           }));
           assert.equal(rings.length, 3);
           assert.ok(rings.every((ring, index) => ring.fits && (!index || ring.left >= rings[index - 1].right)), "mobile score rings fit without overlap");
-          const tiles = await page.locator('#section-2 [data-kpi-card]').evaluateAll((nodes) => nodes.map((node) => {
+          const tiles = await page.locator('#section-1-1 [data-kpi-card]').evaluateAll((nodes) => nodes.map((node) => {
             const { top, bottom, left, right, width } = node.getBoundingClientRect();
             return { top, bottom, left, right, width, label: node.textContent };
           }));

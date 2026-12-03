@@ -30,9 +30,9 @@ export function ClusteringSection({ report }: { report: MiningReport }) {
   );
 
   return (
-    <div id="section-5-2" className="scroll-mt-20 space-y-5">
+    <div id="section-4-3" className="scroll-mt-20 space-y-5">
       <div>
-        <h3 className="report-heading text-xl font-semibold">5.2 Personas (K-means)</h3>
+        <h3 data-nav="1" className="report-heading text-xl font-semibold">4.3 Personas (K-means)</h3>
       </div>
       <Takeaway>
         {clusters.length} personas show distinct client behavior and default rates using K-means [11].

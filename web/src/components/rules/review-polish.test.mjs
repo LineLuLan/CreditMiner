@@ -372,9 +372,9 @@ test("sequence footnote resolves to the section id rendered in the DOM", async (
     const page = await browser.newPage();
     await page.setContent(markup);
     const href = await page.getByRole("link", { name: "report", exact: true }).getAttribute("href");
-    assert.equal(href, "/mining-report#section-5-4");
+    assert.equal(href, "/mining-report#section-4-5");
     assert.equal(await page.locator(href.slice(href.indexOf("#"))).count(), 1);
-    assert.match(await page.locator("#section-5-4").innerText(), /5\.4 Sequence mining/);
+    assert.match(await page.locator("#section-4-5").innerText(), /4\.5 Sequence mining/);
   } finally {
     await browser.close();
   }

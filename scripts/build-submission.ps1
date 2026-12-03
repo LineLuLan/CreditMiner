@@ -180,6 +180,7 @@ try {
     Copy-Tree (Join-Path $root 'db') (Join-Path $code 'source\db')
     Copy-Tree $PSScriptRoot (Join-Path $code 'source\scripts')
     Copy-Item -LiteralPath (Join-Path $root 'docs\submission-README.md') -Destination (Join-Path $code 'README.md')
+    Copy-Tree (Join-Path $root 'docs\report') (Join-Path $code 'docs\report')  # detailed Markdown report with its figures (template layout)
     Copy-Item -LiteralPath (Join-Path $root 'docs\LICENSE-THIRD-PARTY.md') -Destination $code
     Copy-Item -LiteralPath (Join-Path $backend 'data\raw\default_credit_card_clients.csv') -Destination (Join-Path $code 'datasets')
     foreach ($name in @('train.arff', 'test.arff', 'enriched.arff', 'clean.arff', 'sequences_default.arff',

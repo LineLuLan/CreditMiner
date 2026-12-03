@@ -34,8 +34,8 @@ export function AlgorithmCards({ report }: { report: MiningReport }) {
   const variants = report.classification.evaluation?.variants ?? [];
   const split = report.classification.evaluation?.split ?? report.methodology?.split;
   return (
-    <div id="section-5-1" className="scroll-mt-20 space-y-5">
-      <h3 className="report-heading text-xl font-semibold">5.1 Algorithms</h3>
+    <div id="section-3-1" className="scroll-mt-20 space-y-5">
+      <h3 data-nav="1" className="report-heading text-xl font-semibold">3.1 Model Selection</h3>
       <p className="text-sm leading-6 text-muted-foreground">
         Each card compares the variants of one classifier. CV metrics use the default class
         {split?.trainRatio == null ? " and the training split." : ` and the ${formatPct(split.trainRatio)} training split.`}

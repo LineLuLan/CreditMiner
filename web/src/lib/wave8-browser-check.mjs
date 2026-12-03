@@ -417,7 +417,7 @@ try {
             }
           }
           if (path === "/mining-report" && width === 400) {
-            const tiles = await page.locator('#section-2 [data-kpi-card]').evaluateAll((nodes) => nodes.map((node) => {
+            const tiles = await page.locator('#section-1-1 [data-kpi-card]').evaluateAll((nodes) => nodes.map((node) => {
               const { top, bottom, left, right, width } = node.getBoundingClientRect();
               return { top, bottom, left, right, width, label: node.textContent };
             }));
@@ -461,7 +461,7 @@ try {
           await page.screenshot({ path: resolve(root, `src/lib/wave8c-${path === "/" ? "overview" : path.slice(1)}.png`) });
         }
         if (process.argv.includes("--screenshots") && theme === "light" && width === 400 && path === "/mining-report") {
-          await page.locator("#section-2").screenshot({ path: resolve(root, "src/wave9b-summary.png") });
+          await page.locator("#section-1-1").screenshot({ path: resolve(root, "src/wave9b-summary.png") });
         }
       }
       if (!baseline) {

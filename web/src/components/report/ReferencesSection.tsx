@@ -17,9 +17,9 @@ export const REFERENCES = [
   'S. Beer, "generalizedSequentialPatterns," Weka package version 1.0.1, 2012.',
 ] as const;
 
-export function ReferencesSection({ id = "references" }: { id?: string }) {
+export function ReferencesSection({ id = "references", title = "7 References" }: { id?: string; title?: string }) {
   return (
-    <ReportSection id={id} title="References">
+    <ReportSection id={id} title={title}>
       <ol className="space-y-2 text-sm leading-6 text-muted-foreground">
         {REFERENCES.map((reference, index) => <li key={reference} className="break-inside-avoid break-words [overflow-wrap:anywhere]">[{index + 1}] {reference}</li>)}
       </ol>

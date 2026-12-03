@@ -1,7 +1,7 @@
 "use client";
 
 import type { EdaDefaultGroup, InsightVisual, MiningReport, Rule } from "@/types/api.types";
-import { ClassificationSection } from "./ClassificationSection";
+import { BaselineResults, ClassificationSection, ImplementationProcess } from "./ClassificationSection";
 import { AlgorithmCards } from "./AlgorithmCards";
 import { ClusteringSection } from "./ClusteringSection";
 import { ConclusionsSection } from "./ConclusionsSection";
@@ -41,42 +41,48 @@ export function MiningReportDocument({
         <main className="report-document min-w-0 space-y-5">
           <IntroductionSection report={report}>
             <TeamTable />
+            <ExecutiveSummary report={report} />
           </IntroductionSection>
-          <ExecutiveSummary report={report} />
-          <DataUnderstandingSection
-            report={report}
-            defaultBy={defaultBy}
-            defaultDimension={defaultDimension}
-          />
-          <DataPreparationSection report={report} />
+          <ReportSection id="section-2" title="2 Data Pre-Processing">
+            <DataUnderstandingSection report={report} defaultBy={defaultBy} defaultDimension={defaultDimension} />
+            <DataPreparationSection report={report} />
+          </ReportSection>
+          <ReportSection id="section-3" title="3 Classification/Prediction Algorithm">
+            <AlgorithmCards report={report} />
+            <ReportSection level={3} id="section-3-2" title="3.2 Implementation Process">
+              <ImplementationProcess parametersHref="#appendix-b">
+                The pipeline writes the prepared train and test data as ARFF and reads them with Weka 3.8.6 through Java [3, 4].
+              </ImplementationProcess>
+            </ReportSection>
+            <ReportSection level={3} id="section-3-3" title="3.3 Results">
+              <BaselineResults report={report} tableId="baseline-results" />
+            </ReportSection>
+          </ReportSection>
           <ReportSection
-            id="section-5"
-            title="5 Modelling"
+            id="section-4"
+            title="4 Improvement of Results"
             takeaway="Classification, personas, rules, anomalies, and sequences show different parts of default risk."
           >
-            <section aria-label="Algorithms and improvements" className="space-y-5">
-              <AlgorithmCards report={report} />
-              <ClassificationSection report={report} />
-            </section>
+            <ClassificationSection report={report} />
             <ClusteringSection report={report} />
-            <section id="section-5-3" className="scroll-mt-20 space-y-5">
-              <h3 className="report-heading text-xl font-semibold">5.3 Association rules and anomalies</h3>
+            <ReportSection level={3} id="section-4-4" title="4.4 Association rules and anomalies">
               <RulesSection
                 report={report}
                 defaultRules={defaultRules}
                 nonDefaultRules={nonDefaultRules}
               />
               <AnomalySection report={report} />
-            </section>
+            </ReportSection>
             <SequenceSection value={report.sequences} />
           </ReportSection>
-          <EvaluationSection report={report} compactRuntime />
-          <InsightsSection report={report} visuals={insightVisuals} />
-          <LimitationsSection report={report} />
+          <EvaluationSection report={report} compactRuntime>
+            <InsightsSection report={report} visuals={insightVisuals} />
+            <LimitationsSection report={report} />
+          </EvaluationSection>
           <ConclusionsSection report={report} />
           <ReferencesSection />
           <Appendices report={report} />
-          <RunCommandsAppendix collapsed />
+          <RunCommandsAppendix id="appendix-d" title="Appendix D Run commands" collapsed />
         </main>
       </div>
     </CaptionRegistry>
