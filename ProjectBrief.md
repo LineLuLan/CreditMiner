@@ -9,8 +9,16 @@
 | Dataset | UCI Machine Learning Repository dataset 350, Default of Credit Card Clients |
 | Citation | Yeh and Lien, 2009 |
 | Dataset license | CC BY 4.0 |
-| Team leader | Tran Nam Anh (ITDSIU23030) |
-| Other members | [Full name] ([Student ID]) — to be confirmed |
+
+| Student | Student ID | Contribution | Role |
+| --- | --- | --- | --- |
+| Trần Nam Anh | ITDSIU23030 | 100% | Leader |
+| Nguyễn Đức Hải | ITDSIU23006 | 100% | Member |
+| Đăng Minh Phát | ITDSIU23017 | 100% | Member |
+| Tăng Nghiệp Tuấn | ITCSIU23044 | 65% | Member |
+| Đào Hữu Hoài | ITCSIU23054 | 100% | Member |
+
+Contribution records the share of each member's assigned work that was delivered, as agreed by the whole team and confirmed by the leader. 100% means the member completed every task assigned to them within the project schedule; 65% means that part of the assigned tasks was delivered. The percentages describe each member's delivery against their own assignment, not a share of the whole project, so they do not add up to 100%.
 
 ## Product statement
 
