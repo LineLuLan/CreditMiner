@@ -327,12 +327,15 @@ Earlier project documents are retained only in the dated archive linked from the
 
 ## Team
 
-| Role | Member |
-| --- | --- |
-| Team leader | Tran Nam Anh (ITDSIU23030) |
-| Team member(s) | [Full name] ([Student ID]) |
+| Student | Student ID | Contribution | Role |
+| --- | --- | --- | --- |
+| Trần Nam Anh | ITDSIU23030 | 100% | Leader |
+| Nguyễn Đức Hải | ITDSIU23006 | 100% | Member |
+| Đăng Minh Phát | ITDSIU23017 | 100% | Member |
+| Tăng Nghiệp Tuấn | ITCSIU23044 | 65% | Member |
+| Đào Hữu Hoài | ITCSIU23054 | 100% | Member |
 
-Unknown member details stay as placeholders until the team confirms them.
+Contribution records the share of each member's assigned work that was delivered, as agreed by the whole team and confirmed by the leader. 100% means the member completed every task assigned to them within the project schedule; 65% means that part of the assigned tasks was delivered. The percentages describe each member's delivery against their own assignment, not a share of the whole project, so they do not add up to 100%.
 
 ## License
 

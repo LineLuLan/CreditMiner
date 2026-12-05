@@ -1,13 +1,16 @@
 # CreditMiner - Credit Card Default Prediction and Repayment-Pattern Mining
 
-IT160IU Data Mining. The fourth member's student ID is pending.
+IT160IU Data Mining.
 
-| Full name | Student ID | Role |
-| --- | --- | --- |
-| Tr&#7847;n Nam Anh | ITDSIU23030 | Leader |
-| Nguy&#7877;n &#272;&#7913;c H&#7843;i | ITDSIU23006 | Member |
-| &#272;&#259;ng Minh Ph&#225;t | ITDSIU23017 | Member |
-| T&#259;ng Nghi&#7879;p Tu&#7845;n | [Student ID] | Member |
+| Full name | Student ID | Contribution | Role |
+| --- | --- | --- | --- |
+| Tr&#7847;n Nam Anh | ITDSIU23030 | 100% | Leader |
+| Nguy&#7877;n &#272;&#7913;c H&#7843;i | ITDSIU23006 | 100% | Member |
+| &#272;&#259;ng Minh Ph&#225;t | ITDSIU23017 | 100% | Member |
+| T&#259;ng Nghi&#7879;p Tu&#7845;n | ITCSIU23044 | 65% | Member |
+| &#272;&#224;o H&#7919;u Ho&#224;i | ITCSIU23054 | 100% | Member |
+
+Contribution records the share of each member's assigned work that was delivered, as agreed by the whole team and confirmed by the leader. 100% means the member completed every task assigned to them within the project schedule; 65% means that part of the assigned tasks was delivered. The percentages describe each member's delivery against their own assignment, not a share of the whole project, so they do not add up to 100%.
 
 ## Contents and requirements
 

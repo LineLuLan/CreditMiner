@@ -19,12 +19,15 @@ Instructors: Dr. Nguyễn Thị Thanh Sang and MSc. Nguyễn Quang Phú.
 
 **Table 1. Project team.**
 
-|Student | Student ID | Role|
-|--- | --- | ---|
-|Trần Nam Anh | ITDSIU23030 | Leader|
-|Nguyễn Đức Hải | ITDSIU23006 | Member|
-|Đăng Minh Phát | ITDSIU23017 | Member|
-|Tăng Nghiệp Tuấn | [Student ID] | Member|
+|Student | Student ID | Contribution | Role|
+|--- | --- | --- | ---|
+|Trần Nam Anh | ITDSIU23030 | 100% | Leader|
+|Nguyễn Đức Hải | ITDSIU23006 | 100% | Member|
+|Đăng Minh Phát | ITDSIU23017 | 100% | Member|
+|Tăng Nghiệp Tuấn | ITCSIU23044 | 65% | Member|
+|Đào Hữu Hoài | ITCSIU23054 | 100% | Member|
+
+Contribution records the share of each member's assigned work that was delivered, as agreed by the whole team and confirmed by the leader. 100% means the member completed every task assigned to them within the project schedule; 65% means that part of the assigned tasks was delivered. The percentages describe each member's delivery against their own assignment, not a share of the whole project, so they do not add up to 100%.
 
 # Abstract
 
@@ -1673,7 +1676,7 @@ Paths below are repository-relative. P denotes `backend/data/processed/`, W deno
 
 |Measure or figure | File | Field or calculation|
 |--- | --- | ---|
-|Course, instructors, identifiers, team roles (Table 1) | `.handoff/report/draft.md` and Line's task packet | Cover and team rows. Final ID unprovided|
+|Course, instructors, identifiers, team roles (Table 1) | `.handoff/report/draft.md` and Line's task packet | Cover and team rows. IDs and contributions supplied by Line, 2026-12-05|
 |Study year, months, source identifiers, bibliographic details | `web/src/components/report/ReferencesSection.tsx`, P `phase1_describe.json`, P `phase10_sequences.json` | REFERENCES, source, itemMapping.order|
 |Table 3, raw labels, widths and demographic code counts | P `phase1_describe.json` | totalRows, totalColumns, columns, schemaTransformations including renamedColumns and source code counts|
 |Raw and prepared populations, duplicates, signed entries and fences | P `phase2_report.json`, P `phase2_outliers.json` | totalRowsIn, totalRowsOut, duplicatesDropped, negativeBillTotal, outlierByColumn, outlierCount|

@@ -170,9 +170,14 @@ test("every screen TOC link has one visible target, while Appendix A remains pri
     assert.equal(await page.locator("#appendix-a").isVisible(), true);
     const team = page.locator('#section-1 [data-caption-id="paper-team"]');
     assert.deepEqual(await team.locator("tbody tr").allTextContents(), [
-      "Tr\u1ea7n Nam AnhITDSIU23030Leader", "Nguy\u1ec5n \u0110\u1ee9c H\u1ea3iITDSIU23006Member",
-      "\u0110\u0103ng Minh Ph\u00e1tITDSIU23017Member", "T\u0103ng Nghi\u1ec7p Tu\u1ea5n[Student ID]Member",
+      "Tr\u1ea7n Nam AnhITDSIU23030100%Leader",
+      "Nguy\u1ec5n \u0110\u1ee9c H\u1ea3iITDSIU23006100%Member",
+      "\u0110\u0103ng Minh Ph\u00e1tITDSIU23017100%Member",
+      "T\u0103ng Nghi\u1ec7p Tu\u1ea5nITCSIU2304465%Member",
+      "\u0110\u00e0o H\u1eefu Ho\u00e0iITCSIU23054100%Member",
     ]);
+    assert.equal(await team.locator("table + p").textContent(),
+      "Contribution records the share of each member's assigned work that was delivered, as agreed by the whole team and confirmed by the leader. 100% means the member completed every task assigned to them within the project schedule; 65% means that part of the assigned tasks was delivered. The percentages describe each member's delivery against their own assignment, not a share of the whole project, so they do not add up to 100%.");
     await page.emulateMedia({ media: "print" });
     assert.equal(await page.locator("#appendix-a").isVisible(), true);
   } finally {
