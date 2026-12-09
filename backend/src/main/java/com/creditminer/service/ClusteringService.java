@@ -40,6 +40,7 @@ public class ClusteringService {
     private static final int SILHOUETTE_SAMPLE = 1000;
 
     private final ModelConfig modelConfig;
+    private final Object assignLock = new Object();
 
     /** Train final SimpleKMeans (Euclidean, seed 42, 500 iterations). */
     public SimpleKMeans train(Instances data, int k) throws Exception {
@@ -160,15 +161,18 @@ public class ClusteringService {
         buf.add(row);
         Instance attached = buf.instance(0);
 
-        Filter normalizer = modelConfig.getClustererNormalizer();
-        normalizer.input(attached);
-        normalizer.batchFinished();
-        Instance normalized = normalizer.output();
-        if (normalized == null) {
-            log.warn("Normalizer produced no output for predict-time row");
-            return -1;
+        // The Weka filter and clusterer keep per-call state and are not thread-safe.
+        synchronized (assignLock) {
+            Filter normalizer = modelConfig.getClustererNormalizer();
+            normalizer.input(attached);
+            normalizer.batchFinished();
+            Instance normalized = normalizer.output();
+            if (normalized == null) {
+                log.warn("Normalizer produced no output for predict-time row");
+                return -1;
+            }
+            return modelConfig.getClusterer().clusterInstance(normalized);
         }
-        return modelConfig.getClusterer().clusterInstance(normalized);
     }
 
     /** Build interpretable cluster summaries from original-unit feature values. */

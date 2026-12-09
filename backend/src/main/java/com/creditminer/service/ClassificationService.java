@@ -144,7 +144,7 @@ public class ClassificationService {
             double[] probs = rf.distributionForInstance(inst);
             int positiveIdx = inst.classAttribute().indexOfValue("Yes");
             double defaultProbability = positiveIdx >= 0 ? probs[positiveIdx] : 0;
-            String label = defaultProbability >= 0.5 ? "Yes" : "No";
+            String label = labelFor(probs, positiveIdx);
 
             int clusterId = -1;
             String clusterName = "Unknown";
@@ -186,6 +186,14 @@ public class ClassificationService {
             log.error("Predict failed", e);
             throw BusinessException.inferenceError("Prediction failed: " + e.getMessage());
         }
+    }
+
+    static String labelFor(double[] probs, int positiveIdx) {
+        if (positiveIdx < 0) return "No";
+        for (int i = 0; i < probs.length; i++) {
+            if (i != positiveIdx && !(probs[positiveIdx] > probs[i])) return "No";
+        }
+        return "Yes";
     }
 
     private void logPrediction(PredictRequest request, PredictResponse response) throws Exception {

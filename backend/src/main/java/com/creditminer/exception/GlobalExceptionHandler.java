@@ -57,9 +57,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> handleMalformedJson(HttpMessageNotReadableException ex,
                                                                    HttpServletRequest req) {
+        String reason = ex.getMostSpecificCause().getMessage();
+        if (reason == null) reason = "unreadable";
+        int source = reason.indexOf(" at [Source");
+        if (source >= 0) reason = reason.substring(0, source).stripTrailing();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(envelope("VALIDATION_ERROR", "Malformed JSON request body",
-                        Map.of("reason", ex.getMostSpecificCause().getMessage()), req));
+                        Map.of("reason", reason), req));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
