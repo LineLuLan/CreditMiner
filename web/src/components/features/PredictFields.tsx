@@ -117,7 +117,7 @@ export function PredictFields({
             </Select>
           </Field>
           <Field label="Age" error={errors.age?.message}>
-            <Input type="number" min={18} {...register("age", { valueAsNumber: true })} />
+            <Input type="number" min={18} max={100} {...register("age", { valueAsNumber: true })} />
           </Field>
         </CardContent>
       </Card>

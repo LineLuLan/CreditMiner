@@ -84,7 +84,7 @@ export function PredictForm() {
           </CardContent>
         </Card>
 
-        <form id={formId} onSubmit={onSubmit} className="space-y-5">
+        <form id={formId} noValidate onSubmit={onSubmit} className="space-y-5">
           <PredictFields
             register={register}
             watch={watch}

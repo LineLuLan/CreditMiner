@@ -10,6 +10,7 @@ import org.mockito.Mockito;
 
 import java.math.BigDecimal;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -22,6 +23,14 @@ class ClassificationServiceTest {
 
     @org.junit.jupiter.api.io.TempDir
     java.nio.file.Path tempDir;
+
+    @Test
+    void labelForTreatsTieAsNo() {
+        assertThat(ClassificationService.labelFor(new double[] {0.5, 0.5}, 1)).isEqualTo("No");
+        assertThat(ClassificationService.labelFor(new double[] {0.49, 0.51}, 1)).isEqualTo("Yes");
+        assertThat(ClassificationService.labelFor(new double[] {0.51, 0.49}, 1)).isEqualTo("No");
+        assertThat(ClassificationService.labelFor(new double[] {0.49, 0.51}, -1)).isEqualTo("No");
+    }
 
     @Test
     void predictionLabelsPermutationImportanceAndUsesImportanceRatherThanImpurity() throws Exception {
@@ -42,7 +51,7 @@ class ClassificationServiceTest {
         var outcome = new weka.core.Attribute("Default", java.util.List.of("No", "Yes"));
         Mockito.when(instance.classAttribute()).thenReturn(outcome);
         Mockito.when(builder.build(Mockito.any())).thenReturn(instance);
-        Mockito.when(classifier.distributionForInstance(instance)).thenReturn(new double[] {0.8, 0.2});
+        Mockito.when(classifier.distributionForInstance(instance)).thenReturn(new double[] {0.5, 0.5});
         Mockito.when(builder.engineer(Mockito.any())).thenReturn(
                 new PredictInputBuilder.EngineeredFeatures(0, 0, 0, 0, 0, 0, "Low"));
         var service = new ClassificationService(cfg, Mockito.mock(ClusteringService.class), builder,
@@ -50,6 +59,8 @@ class ClassificationServiceTest {
         org.springframework.test.util.ReflectionTestUtils.setField(service, "featureImportancePath", importance.toString());
 
         var response = service.predict(sampleRequest());
+        assertThat(response.getLabel()).isEqualTo("No");
+        assertThat(response.getDefaultProb()).isEqualTo(0.5);
         var json = new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(response);
         org.assertj.core.api.Assertions.assertThat(json.path("importanceMethod").asText())
                 .isEqualTo("permutation importance, holdout AUC drop");

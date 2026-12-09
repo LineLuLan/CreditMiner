@@ -49,7 +49,7 @@ export function PredictResult({
           {previousDefaultProb !== null ? (
             <p className="font-medium tabular-nums">was {formatPct1(previousDefaultProb)} -&gt; now {formatPct1(data.defaultProb)}</p>
           ) : null}
-          <p>Scores below 0.5 predict No. Scores at or above 0.5 predict Yes.</p>
+          <p>Scores above 0.5 predict Yes. Scores of 0.5 or below predict No, the same tie rule as the Weka evaluation in the report.</p>
         </div>}
       />
 

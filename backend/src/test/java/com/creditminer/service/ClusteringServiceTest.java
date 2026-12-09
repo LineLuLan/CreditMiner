@@ -3,14 +3,23 @@ package com.creditminer.service;
 import com.creditminer.config.ModelConfig;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import weka.clusterers.SimpleKMeans;
 import weka.core.Attribute;
 import weka.core.DenseInstance;
 import weka.core.Instance;
 import weka.core.Instances;
+import weka.filters.Filter;
+import weka.filters.unsupervised.attribute.Normalize;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -78,6 +87,85 @@ class ClusteringServiceTest {
         Mockito.when(cfg2.getClustererInputHeader()).thenReturn(null);
         ClusteringService svc2 = new ClusteringService(cfg2);
         assertEquals(-1, svc2.assignFromEnriched(buildSingleAttrInstance()));
+    }
+
+    @Test
+    void assignFromEnrichedIsStableUnderConcurrentCalls() throws Exception {
+        int rows = 400;
+        int threads = 16;
+        ArrayList<Attribute> attributes = new ArrayList<>();
+        for (String feature : ClusteringService.CLUSTER_FEATURES) {
+            attributes.add(new Attribute(feature));
+        }
+        Instances features = new Instances("cluster-features", new ArrayList<>(attributes), rows);
+        attributes.add(new Attribute("Default", List.of("No", "Yes")));
+        attributes.add(new Attribute("LIMIT_X"));
+        Instances enriched = new Instances("enriched", attributes, rows);
+        enriched.setClassIndex(enriched.attribute("Default").index());
+        Random random = new Random(42);
+        for (int i = 0; i < rows; i++) {
+            double[] values = new double[enriched.numAttributes()];
+            for (int j = 0; j < features.numAttributes(); j++) {
+                values[j] = random.nextDouble() * 5;
+            }
+            features.add(new DenseInstance(1, Arrays.copyOf(values, features.numAttributes())));
+            values[enriched.classIndex()] = random.nextInt(2);
+            values[enriched.attribute("LIMIT_X").index()] = random.nextDouble() * 5;
+            enriched.add(new DenseInstance(1, values));
+        }
+
+        Normalize normalizer = new Normalize();
+        normalizer.setInputFormat(features);
+        SimpleKMeans clusterer = new SimpleKMeans();
+        clusterer.setNumClusters(3);
+        clusterer.setSeed(42);
+        clusterer.setPreserveInstancesOrder(true);
+        clusterer.buildClusterer(Filter.useFilter(features, normalizer));
+        ModelConfig cfg = Mockito.mock(ModelConfig.class);
+        Mockito.when(cfg.getClusterer()).thenReturn(clusterer);
+        Mockito.when(cfg.getClustererNormalizer()).thenReturn(normalizer);
+        Mockito.when(cfg.getClustererInputHeader()).thenReturn(new Instances(features, 0));
+        ClusteringService service = new ClusteringService(cfg);
+        int[] expected = new int[rows];
+        for (int i = 0; i < rows; i++) {
+            expected[i] = service.assignFromEnriched(enriched.instance(i));
+            assertTrue(expected[i] >= 0);
+        }
+
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CyclicBarrier start = new CyclicBarrier(threads);
+        var errors = new ConcurrentLinkedQueue<Exception>();
+        List<Future<int[]>> runs = new ArrayList<>();
+        try {
+            for (int t = 0; t < threads; t++) {
+                int shift = t;
+                runs.add(pool.submit(() -> {
+                    int[] actual = new int[rows];
+                    start.await();
+                    for (int i = 0; i < rows; i++) {
+                        int row = (i + shift) % rows;
+                        try {
+                            actual[row] = service.assignFromEnriched(enriched.instance(row));
+                        } catch (Exception e) {
+                            errors.add(e);
+                        }
+                    }
+                    return actual;
+                }));
+            }
+            List<int[]> results = new ArrayList<>();
+            for (Future<int[]> run : runs) {
+                results.add(run.get());
+            }
+            assertTrue(errors.isEmpty(), () -> errors.size() + " assignment exceptions, first: " + errors.peek());
+            for (int[] actual : results) {
+                for (int row = 0; row < rows; row++) {
+                    assertEquals(expected[row], actual[row], "Unexpected cluster for row " + row);
+                }
+            }
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     @Test

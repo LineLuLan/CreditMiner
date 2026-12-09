@@ -84,14 +84,19 @@ public class PredictInputBuilder {
         }
 
         EngineeredFeatures features = engineer(request);
-        setNumeric(row, "UTILIZATION_1", features.utilization1());
-        setNumeric(row, "AVG_UTILIZATION", features.avgUtilization());
-        setNumeric(row, "PAY_RATIO", features.payRatio());
+        setNumeric(row, "UTILIZATION_1", arffPrecision(features.utilization1()));
+        setNumeric(row, "AVG_UTILIZATION", arffPrecision(features.avgUtilization()));
+        setNumeric(row, "PAY_RATIO", arffPrecision(features.payRatio()));
         setNumeric(row, "MONTHS_DELAYED", features.monthsDelayed());
         setNumeric(row, "MAX_DELAY", features.maxDelay());
-        setNumeric(row, "BILL_TREND", features.billTrend());
+        setNumeric(row, "BILL_TREND", arffPrecision(features.billTrend()));
         setNominal(row, "RISK_TIER", features.riskTier());
         return row;
+    }
+
+    /** Matches the six-decimal precision Weka wrote to the training and holdout ARFF files. */
+    static double arffPrecision(double value) {
+        return Double.parseDouble(weka.core.Utils.doubleToString(value, 6));
     }
 
     /** Pure feature calculation shared by inference and focused unit tests. */

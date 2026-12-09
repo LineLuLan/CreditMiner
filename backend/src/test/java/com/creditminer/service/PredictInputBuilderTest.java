@@ -10,6 +10,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PredictInputBuilderTest {
 
     @Test
+    void arffPrecisionMatchesSixDecimalArffText() {
+        assertThat(PredictInputBuilder.arffPrecision(0.8874333333333333)).isEqualTo(0.887433);
+        assertThat(PredictInputBuilder.arffPrecision(0.2824131605420439)).isEqualTo(0.282413);
+        assertThat(PredictInputBuilder.arffPrecision(1.0 / 3)).isEqualTo(0.333333);
+        assertThat(PredictInputBuilder.arffPrecision(-0.12233333333333334)).isEqualTo(-0.122333);
+        assertThat(PredictInputBuilder.arffPrecision(0.5)).isEqualTo(0.5);
+        assertThat(PredictInputBuilder.arffPrecision(0)).isEqualTo(0);
+    }
+
+    @Test
     void derivesTrainingFeaturesFromOneHandComputedClient() {
         PredictRequest request = new PredictRequest();
         request.setLimitBal(new BigDecimal("1000"));
